@@ -1,0 +1,81 @@
+@model List<ErpPilAndinaWeb.Controllers.ProductoInvRow>
+@{ ViewData["Title"] = "Productos"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}.stock-ok{color:#198754;font-weight:600;}.stock-bajo{color:#dc3545;font-weight:600;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Inventario" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Inventario</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#0d6efd"><i class="bi bi-upc-scan me-2"></i>Catálogo de Productos</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#0d6efd;color:#fff" data-bs-toggle="modal" data-bs-target="#modalProd"><i class="bi bi-plus-circle me-1"></i>Nuevo Producto</button>
+</div>
+<form method="get" class="mb-3 d-flex gap-2">
+  <input name="buscar" value="@ViewBag.Buscar" class="form-control form-control-sm" style="max-width:280px" placeholder="Buscar nombre o código...">
+  <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  @if(!string.IsNullOrEmpty(ViewBag.Buscar as string)){<a href="/Inventario/Productos" class="btn btn-sm btn-outline-danger">Limpiar</a>}
+</form>
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light"><tr><th>Código</th><th>Nombre</th><th>Unidad</th><th class="text-end">Stock Actual</th><th class="text-end">Stock Mín.</th><th class="text-end">Stock Máx.</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        @foreach(var p in Model){
+          var bajo = p.StockActual <= p.StockMinimo;
+        <tr>
+          <td><code style="font-size:.75rem">@p.Codigo</code></td>
+          <td><strong>@p.Nombre</strong></td>
+          <td><span class="badge bg-light text-dark" style="font-size:.72rem">@p.Unidad</span></td>
+          <td class="text-end @(bajo?"stock-bajo":"stock-ok")">@p.StockActual.ToString("N2") @(bajo?"⚠️":"")</td>
+          <td class="text-end text-muted">@p.StockMinimo.ToString("N2")</td>
+          <td class="text-end text-muted">@p.StockMaximo.ToString("N2")</td>
+          <td><span class="badge @(p.Estado?"bg-success":"bg-secondary")" style="font-size:.71rem">@(p.Estado?"Activo":"Inactivo")</span></td>
+          <td>@if(p.Estado){<button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size:.75rem" onclick="eliminar(@p.IdProducto,'@p.Nombre')"><i class="bi bi-trash"></i></button>}</td>
+        </tr>
+        }
+        @if(!Model.Any()){<tr><td colspan="8" class="text-center text-muted py-4">Sin productos registrados.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalProd" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#0d6efd;color:#fff">
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nuevo Producto</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Código *</label><input id="pCodigo" class="form-control form-control-sm" placeholder="MP-001"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Unidad *</label><input id="pUnidad" class="form-control form-control-sm" placeholder="kg, lt, uni..."></div>
+          <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Nombre *</label><input id="pNombre" class="form-control form-control-sm"></div>
+          <div class="col-4"><label class="form-label fw-semibold" style="font-size:.82rem">Stock Inicial</label><input id="pStockAct" type="number" step="0.01" class="form-control form-control-sm" value="0"></div>
+          <div class="col-4"><label class="form-label fw-semibold" style="font-size:.82rem">Stock Mínimo</label><input id="pStockMin" type="number" step="0.01" class="form-control form-control-sm" value="10"></div>
+          <div class="col-4"><label class="form-label fw-semibold" style="font-size:.82rem">Stock Máximo</label><input id="pStockMax" type="number" step="0.01" class="form-control form-control-sm" value="1000"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm" style="background:#0d6efd;color:#fff" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){
+  const dto={codigo:document.getElementById('pCodigo').value,nombre:document.getElementById('pNombre').value,unidad:document.getElementById('pUnidad').value,
+    stockActual:parseFloat(document.getElementById('pStockAct').value),stockMinimo:parseFloat(document.getElementById('pStockMin').value),stockMaximo:parseFloat(document.getElementById('pStockMax').value)};
+  if(!dto.codigo||!dto.nombre||!dto.unidad){toast('Complete los campos obligatorios',false);return;}
+  fetch('/Inventario/AgregarProducto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Producto registrado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});
+}
+function eliminar(id,nombre){
+  if(!confirm('¿Desactivar "'+nombre+'"?'))return;
+  fetch('/Inventario/EliminarProducto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Producto desactivado');setTimeout(()=>location.reload(),900);}});
+}
+</script>}

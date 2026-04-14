@@ -1,0 +1,73 @@
+@model List<ErpPilAndinaWeb.Controllers.NoConformidadRow>
+@{ ViewData["Title"] = "No Conformidades"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}.nc-card{background:#fff;border-radius:12px;border:1px solid #e0e6ef;padding:1.2rem;transition:box-shadow .18s;}.nc-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.09);}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Calidad" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Calidad</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#198754"><i class="bi bi-exclamation-triangle me-2"></i>No Conformidades</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#198754;color:#fff" data-bs-toggle="modal" data-bs-target="#modalNC"><i class="bi bi-plus-circle me-1"></i>Registrar NC</button>
+</div>
+<div class="d-flex gap-2 mb-3">
+  @foreach(var e in new[]{"","Abierto","En revisión","Cerrado"}){
+    var activo = ViewBag.Estado==e || (string.IsNullOrEmpty(ViewBag.Estado as string) && e=="");
+    <a href="/Calidad/NoConformidades@(e!=""?"?estado="+e:"")" class="btn btn-sm" style="@(activo?"background:#198754;color:#fff;border-color:#198754":"border:1px solid #ced4da;color:#6a7fa8")">@(e==""?"Todas":e)</a>
+  }
+</div>
+
+<div class="row g-3">
+@foreach(var nc in Model){
+  var color = nc.Estado=="Abierto"?"danger":nc.Estado=="Cerrado"?"success":"warning";
+  <div class="col-md-6">
+    <div class="nc-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <div>
+          <span class="badge bg-@color @(color=="warning"?"text-dark":"")" style="font-size:.71rem">@nc.Estado</span>
+          <strong class="d-block mt-1" style="font-size:.9rem">NC #@nc.Id</strong>
+        </div>
+        @if(nc.Estado!="Cerrado"){
+        <button class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:.75rem" onclick="cerrar(@nc.Id)"><i class="bi bi-check2-circle me-1"></i>Cerrar</button>
+        }
+      </div>
+      <p style="font-size:.82rem;margin-bottom:.5rem"><strong>Descripción:</strong> @nc.Descripcion</p>
+      @if(!string.IsNullOrEmpty(nc.CausaRaiz)){<p style="font-size:.78rem;color:#666;margin-bottom:.3rem"><i class="bi bi-diagram-2 me-1 text-warning"></i><strong>Causa raíz:</strong> @nc.CausaRaiz</p>}
+      @if(!string.IsNullOrEmpty(nc.AccionCorrectiva)){<p style="font-size:.78rem;color:#198754;margin-bottom:.3rem"><i class="bi bi-tools me-1"></i><strong>Acción correctiva:</strong> @nc.AccionCorrectiva</p>}
+      <div class="d-flex justify-content-between mt-2" style="font-size:.75rem;color:#999">
+        <span><i class="bi bi-person me-1"></i>@nc.Responsable</span>
+        @if(nc.FechaCierre.HasValue){<span><i class="bi bi-calendar-check me-1"></i>Cerrado: @nc.FechaCierre.Value.ToString("dd/MM/yyyy")</span>}
+      </div>
+    </div>
+  </div>
+}
+@if(!Model.Any()){<div class="col-12"><div class="alert alert-success"><i class="bi bi-check2-circle me-2"></i>No hay no conformidades registradas.</div></div>}
+</div>
+
+<!-- Modal nueva NC -->
+<div class="modal fade" id="modalNC" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#198754;color:#fff"><h5 class="modal-title">Registrar No Conformidad</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Inspección relacionada *</label><input id="ncInsp" type="number" class="form-control form-control-sm"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Descripción del hallazgo *</label><textarea id="ncDesc" class="form-control form-control-sm" rows="3"></textarea></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Causa raíz (preliminar)</label><textarea id="ncCausa" class="form-control form-control-sm" rows="2"></textarea></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Responsable *</label><input id="ncResp" class="form-control form-control-sm" placeholder="Nombre del responsable"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#198754;color:#fff" onclick="agregar()"><i class="bi bi-check2 me-1"></i>Registrar</button></div>
+</div></div></div>
+
+<!-- Modal cerrar NC -->
+<div class="modal fade" id="modalCerrar" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#198754;color:#fff"><h5 class="modal-title">Cerrar No Conformidad</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="ncCerrarId">
+    <label class="form-label fw-semibold" style="font-size:.82rem">Acción correctiva implementada *</label>
+    <textarea id="ncAccion" class="form-control" rows="4" placeholder="Describa la acción correctiva tomada..."></textarea>
+  </div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#198754;color:#fff" onclick="confirmarCierre()"><i class="bi bi-check2-circle me-1"></i>Confirmar Cierre</button></div>
+</div></div></div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function agregar(){const dto={idInspeccion:parseInt(document.getElementById('ncInsp').value),descripcion:document.getElementById('ncDesc').value,causaRaiz:document.getElementById('ncCausa').value||null,responsable:document.getElementById('ncResp').value};if(!dto.idInspeccion||!dto.descripcion||!dto.responsable){toast('Complete los campos obligatorios',false);return;}fetch('/Calidad/AgregarNoConformidad',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('NC registrada');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+function cerrar(id){document.getElementById('ncCerrarId').value=id;document.getElementById('ncAccion').value='';new bootstrap.Modal(document.getElementById('modalCerrar')).show();}
+function confirmarCierre(){const id=parseInt(document.getElementById('ncCerrarId').value);const ac=document.getElementById('ncAccion').value;if(!ac){toast('Ingrese la acción correctiva',false);return;}fetch('/Calidad/CerrarNoConformidad',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,accionCorrectiva:ac})}).then(r=>r.json()).then(d=>{if(d.ok){toast('NC cerrada correctamente');setTimeout(()=>location.reload(),1000);}});}
+</script>}

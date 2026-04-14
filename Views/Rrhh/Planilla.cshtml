@@ -1,0 +1,190 @@
+@model List<ErpPilAndinaWeb.Controllers.PlanillaRow>
+@{
+    ViewData["Title"] = "Planilla de Sueldos";
+    var meses = new[]{"","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"};
+    int mesSel = ViewBag.Mes ?? DateTime.Now.Month;
+    int anioSel = ViewBag.Anio ?? DateTime.Now.Year;
+}
+<style>
+.tbl th{font-size:.77rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+.mes-label{font-size:.78rem;color:#6a7fa8;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <a href="/Rrhh" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>RRHH</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#dc3545"><i class="bi bi-cash-coin me-2"></i>Planilla de Sueldos</h5>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+    <button class="btn btn-sm" style="background:#dc3545;color:#fff" onclick="generarNomina()">
+      <i class="bi bi-plus-circle me-1"></i>Generar Nómina
+    </button>
+  </div>
+</div>
+
+<form method="get" class="mb-3 d-flex gap-2 align-items-center flex-wrap">
+  <div>
+    <label class="mes-label">Año</label>
+    <input name="anio" type="number" value="@anioSel" class="form-control form-control-sm" style="width:90px" min="2020" max="2030">
+  </div>
+  <div>
+    <label class="mes-label">Mes</label>
+    <select name="mes" class="form-select form-select-sm" style="width:130px">
+      @for(int i=1;i<=12;i++){
+        if(i == mesSel){ <option value="@i" selected>@meses[i]</option> }
+        else            { <option value="@i">@meses[i]</option> }
+      }
+    </select>
+  </div>
+  <button class="btn btn-sm btn-outline-secondary mt-3"><i class="bi bi-search"></i> Ver</button>
+  <span class="ms-auto text-muted mt-3" style="font-size:.82rem">Período: @meses[mesSel] @anioSel</span>
+</form>
+
+@if(!Model.Any()){
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    No hay nómina para <strong>@meses[mesSel] @anioSel</strong>.
+    Haz clic en <strong>Generar Nómina</strong> para crearla automáticamente con los empleados activos.
+  </div>
+} else {
+  var total       = Model.Sum(r=>r.Neto);
+  var totalBase   = Model.Sum(r=>r.SalarioBase);
+  var totalBonos  = Model.Sum(r=>r.Bonos);
+  var totalDesc   = Model.Sum(r=>r.Descuentos);
+  var totalAFP    = Model.Sum(r=>r.AFP);
+  var totalRC     = Model.Sum(r=>r.RcIVA);
+  var conPermiso  = Model.Count(r=>r.DiasPermisoMes>0);
+  var estadoGen   = Model.First().Estado;
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center py-2">
+        <div class="fw-bold" style="font-size:1.3rem;color:#dc3545">@Model.Count</div>
+        <div style="font-size:.75rem;color:#888">Empleados en nómina</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center py-2">
+        <div class="fw-bold" style="font-size:1.3rem;color:#198754">Bs. @total.ToString("N2")</div>
+        <div style="font-size:.75rem;color:#888">Total neto a pagar</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center py-2">
+        <div class="fw-bold" style="font-size:1.3rem;color:#fd7e14">@conPermiso</div>
+        <div style="font-size:.75rem;color:#888">Con permisos este mes</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm text-center py-2">
+        <div class="fw-bold" style="font-size:1.1rem;color:@(estadoGen=="Pagado"?"#198754":"#fd7e14")">@estadoGen</div>
+        <div style="font-size:.75rem;color:#888">Estado nómina</div>
+        @if(estadoGen=="Pendiente"){
+          <button class="btn btn-sm btn-success mt-1 py-0 px-2" style="font-size:.75rem" onclick="aprobarNomina(@Model.First().IdNomina)">
+            <i class="bi bi-check2-circle"></i> Marcar Pagado
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table tbl mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Empleado</th>
+              <th class="text-end">Salario Base</th>
+              <th class="text-end">Bonos</th>
+              <th class="text-end">Desc. Perm.</th>
+              <th class="text-end">AFP (10%)</th>
+              <th class="text-end">RC-IVA (13%)</th>
+              <th class="text-end fw-bold">Neto</th>
+              <th class="text-center">Días Perm.</th>
+              <th>Prox. Vacación</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+          @foreach(var p in Model){
+            <tr class="@(p.DiasPermisoMes>0?"table-warning":"")">
+              <td><strong>@p.Empleado</strong></td>
+              <td class="text-end">Bs. @p.SalarioBase.ToString("N2")</td>
+              <td class="text-end text-success">+ @p.Bonos.ToString("N2")</td>
+              <td class="text-end @(p.Descuentos>0?"text-danger":"text-muted")">
+                @(p.Descuentos>0 ? "- "+p.Descuentos.ToString("N2") : "—")
+              </td>
+              <td class="text-end text-danger">- @p.AFP.ToString("N2")</td>
+              <td class="text-end text-danger">- @p.RcIVA.ToString("N2")</td>
+              <td class="text-end fw-bold" style="color:#198754">Bs. @p.Neto.ToString("N2")</td>
+              <td class="text-center">
+                @if(p.DiasPermisoMes>0){
+                  <span class="badge bg-warning text-dark" style="font-size:.7rem" title="@p.DiasPermisoAnio días en el año">@p.DiasPermisoMes d</span>
+                } else { <span class="text-muted">—</span> }
+              </td>
+              <td style="font-size:.78rem">
+                @if(p.ProximaVacacion.HasValue){
+                  <span class="badge bg-info text-dark" style="font-size:.7rem">@p.ProximaVacacion.Value.ToString("dd/MM/yy")</span>
+                } else { <span class="text-muted">—</span> }
+              </td>
+              <td>
+                <span class="badge @(p.Estado=="Pagado"?"bg-success":"bg-warning text-dark")" style="font-size:.71rem">@p.Estado</span>
+              </td>
+            </tr>
+          }
+          </tbody>
+          <tfoot class="table-light fw-bold" style="font-size:.83rem">
+            <tr>
+              <td>TOTAL (@Model.Count empleados)</td>
+              <td class="text-end">Bs. @totalBase.ToString("N2")</td>
+              <td class="text-end text-success">+ @totalBonos.ToString("N2")</td>
+              <td class="text-end text-danger">- @totalDesc.ToString("N2")</td>
+              <td class="text-end text-danger">- @totalAFP.ToString("N2")</td>
+              <td class="text-end text-danger">- @totalRC.ToString("N2")</td>
+              <td class="text-end" style="color:#198754">Bs. @total.ToString("N2")</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-2 text-muted" style="font-size:.75rem">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>Filas amarillas:</strong> empleados con permiso "Sin Goce de Sueldo" — el descuento se calcula proporcional a días laborables (22 días/mes).
+    AFP = 10% | RC-IVA = 13% (normativa tributaria Bolivia).
+  </div>
+}
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',4000);}
+
+function generarNomina(){
+  const anio=parseInt(document.querySelector('[name=anio]').value);
+  const mes=parseInt(document.querySelector('[name=mes]').value);
+  if(!confirm(`¿Generar nómina para ${anio}-${String(mes).padStart(2,'0')}?\nSe calcularán sueldos de todos los empleados activos incluyendo descuentos por permisos sin goce.`))return;
+  const btn=event.target;btn.disabled=true;btn.textContent='Generando...';
+  fetch('/Rrhh/GenerarNomina',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({anio,mes})})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast(`Nómina generada para ${d.total} empleados. ID: ${d.idNomina}`);setTimeout(()=>location.reload(),1500);}
+    else{toast(d.msg||'Error al generar.',false);btn.disabled=false;btn.innerHTML='<i class="bi bi-plus-circle me-1"></i>Generar Nómina';}
+  }).catch(()=>{toast('Error de conexión.',false);btn.disabled=false;});
+}
+
+function aprobarNomina(id){
+  if(!confirm('¿Marcar esta nómina como PAGADA? Esta acción no se puede deshacer.'))return;
+  fetch('/Rrhh/AprobarNomina',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast('Nómina marcada como pagada.');setTimeout(()=>location.reload(),1200);}
+    else toast(d.msg||'Error.',false);
+  });
+}
+</script>
+}

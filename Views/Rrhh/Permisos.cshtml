@@ -1,0 +1,224 @@
+@model List<ErpPilAndinaWeb.Controllers.PermisoRow>
+@{ ViewData["Title"] = "Permisos"; }
+<style>
+.tbl th{font-size:.77rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+.filter-btn{border-radius:20px;font-size:.78rem;padding:.25rem .8rem;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <a href="/Rrhh" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>RRHH</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#dc3545"><i class="bi bi-file-earmark-text me-2"></i>Gestión de Permisos</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#dc3545;color:#fff" data-bs-toggle="modal" data-bs-target="#modalPerm">
+    <i class="bi bi-plus-circle me-1"></i>Solicitar Permiso
+  </button>
+</div>
+
+<!-- Filtros -->
+<div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+  <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
+    @foreach(var est in new[]{"Todos","Pendiente","Aprobado","Rechazado"}){
+      <a href="/Rrhh/Permisos?estado=@est&anio=@ViewBag.Anio"
+         class="btn btn-sm filter-btn @(ViewBag.EstadoFiltro==est?"btn-danger":"btn-outline-secondary")">
+        @est
+      </a>
+    }
+    <input name="anio" type="number" value="@ViewBag.Anio" class="form-control form-control-sm" style="width:90px" min="2020" max="2030">
+    <input type="hidden" name="estado" value="@ViewBag.EstadoFiltro">
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  </form>
+  <span class="ms-auto text-muted" style="font-size:.82rem">@Model.Count permisos</span>
+</div>
+
+@{ var totalDias = Model.Where(p=>p.Estado=="Aprobado").Sum(p=>p.Dias); }
+@if(totalDias > 0){
+  <div class="alert alert-info py-2 mb-3" style="font-size:.83rem">
+    <i class="bi bi-info-circle me-2"></i>
+    Total días aprobados en @ViewBag.Anio: <strong>@totalDias días</strong>
+  </div>
+}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>Empleado</th><th>Departamento</th><th>Tipo</th>
+            <th>Desde</th><th>Hasta</th><th class="text-center">Días</th>
+            <th>Motivo</th><th>Estado</th><th>Solicitud</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach(var p in Model){
+          <tr>
+            <td class="text-muted">@p.IdPermiso</td>
+            <td><strong>@p.Empleado</strong></td>
+            <td><span class="badge bg-light text-dark" style="font-size:.7rem">@p.Departamento</span></td>
+            <td>
+              @{ var tipoCls = p.Tipo switch { "Sin Goce de Sueldo"=>"danger","Médico"=>"info","Personal"=>"secondary",_=>"primary" }; }
+              <span class="badge bg-@tipoCls bg-opacity-75" style="font-size:.7rem">@p.Tipo</span>
+            </td>
+            <td style="font-size:.78rem">@p.FechaInicio.ToString("dd/MM/yyyy")</td>
+            <td style="font-size:.78rem">@p.FechaFin.ToString("dd/MM/yyyy")</td>
+            <td class="text-center"><strong class="@(p.Dias>=5?"text-danger":"")">@p.Dias</strong></td>
+            <td class="text-muted" style="font-size:.78rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                title="@p.Motivo">@(string.IsNullOrEmpty(p.Motivo)?"-":p.Motivo)</td>
+            <td>
+              @{ var estCls = p.Estado switch { "Aprobado"=>"success","Rechazado"=>"danger",_=>"warning" }; }
+              <span class="badge bg-@estCls" style="font-size:.71rem">@p.Estado</span>
+            </td>
+            <td class="text-muted" style="font-size:.75rem">@p.FechaSolicitud.ToString("dd/MM/yy HH:mm")</td>
+            <td class="text-nowrap">
+              @if(p.Estado=="Pendiente"){
+                <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:.73rem"
+                  onclick="cambiarEstado(@p.IdPermiso,'Aprobado')" title="Aprobar">
+                  <i class="bi bi-check2"></i> Aprobar
+                </button>
+                <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.73rem"
+                  onclick="cambiarEstado(@p.IdPermiso,'Rechazado')" title="Rechazar">
+                  <i class="bi bi-x"></i> Rechazar
+                </button>
+              }
+            </td>
+          </tr>
+        }
+        @if(!Model.Any()){
+          <tr><td colspan="11" class="text-center text-muted py-4">No hay permisos para el filtro seleccionado.</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuevo Permiso -->
+<div class="modal fade" id="modalPerm" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#dc3545;color:#fff">
+        <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>Solicitar Permiso</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-12">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Empleado *</label>
+            <select id="pEmp" class="form-select form-select-sm">
+              @foreach(var e in (ViewBag.Empleados as List<(int Id, string Nombre)> ?? new())){
+                <option value="@e.Id">@e.Nombre</option>
+              }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Tipo de Permiso *</label>
+            <select id="pTipo" class="form-select form-select-sm" onchange="actualizarInfo()">
+              <option value="Personal">Personal</option>
+              <option value="Médico">Médico</option>
+              <option value="Maternidad / Paternidad">Maternidad / Paternidad</option>
+              <option value="Capacitación">Capacitación</option>
+              <option value="Sin Goce de Sueldo">Sin Goce de Sueldo</option>
+              <option value="Duelo">Duelo</option>
+            </select>
+            <div id="infoTipo" class="form-text text-info mt-1" style="font-size:.75rem"></div>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Fecha Inicio *</label>
+            <input id="pFI" type="date" class="form-control form-control-sm" onchange="calcDias()">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Fecha Fin *</label>
+            <input id="pFF" type="date" class="form-control form-control-sm" onchange="calcDias()">
+          </div>
+          <div class="col-12">
+            <div id="diasInfo" class="alert alert-light py-1 px-2 mb-0" style="font-size:.82rem;display:none">
+              <i class="bi bi-calendar-range me-1"></i>Duración: <strong id="diasNum">0</strong> día(s)
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Motivo / Justificación</label>
+            <textarea id="pMotivo" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Descripción del motivo..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm" style="background:#dc3545;color:#fff" onclick="guardarPermiso()">
+          <i class="bi bi-send me-1"></i>Enviar Solicitud
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3500);}
+
+const tipoInfo = {
+  'Personal':'Hasta 3 días con goce de sueldo.',
+  'Médico':'Requiere certificado médico. Con goce de sueldo.',
+  'Maternidad / Paternidad':'Maternidad: 90 días (Ley Bolivia). Paternidad: 3 días.',
+  'Capacitación':'Con goce de sueldo si es institucional.',
+  'Sin Goce de Sueldo':'⚠ Descuento proporcional aplicado en planilla automáticamente.',
+  'Duelo':'3 días con goce de sueldo (familiar directo).'
+};
+
+function actualizarInfo(){
+  const tipo = document.getElementById('pTipo').value;
+  const el = document.getElementById('infoTipo');
+  el.textContent = tipoInfo[tipo] || '';
+  el.style.display = tipoInfo[tipo] ? 'block' : 'none';
+}
+
+function calcDias(){
+  const fi = document.getElementById('pFI').value;
+  const ff = document.getElementById('pFF').value;
+  if(fi && ff){
+    const dias = Math.round((new Date(ff)-new Date(fi))/(1000*60*60*24))+1;
+    const el = document.getElementById('diasInfo');
+    document.getElementById('diasNum').textContent = dias > 0 ? dias : 0;
+    el.style.display = 'block';
+    el.className = 'alert py-1 px-2 mb-0 ' + (dias > 5 ? 'alert-warning' : 'alert-light');
+  }
+}
+
+function guardarPermiso(){
+  const fi = document.getElementById('pFI').value;
+  const ff = document.getElementById('pFF').value;
+  const emp = document.getElementById('pEmp').value;
+  if(!emp||!fi||!ff){toast('Complete todos los campos obligatorios (*)',false);return;}
+  if(new Date(ff)<new Date(fi)){toast('La fecha fin debe ser igual o posterior al inicio.',false);return;}
+  const dto={
+    idEmpleado:parseInt(emp),
+    tipo:document.getElementById('pTipo').value,
+    fechaInicio:fi, fechaFin:ff,
+    motivo:document.getElementById('pMotivo').value.trim()||null
+  };
+  fetch('/Rrhh/AgregarPermiso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){
+      toast(`Permiso solicitado: ${d.dias} día(s). Estado: Pendiente.`);
+      bootstrap.Modal.getInstance(document.getElementById('modalPerm')).hide();
+      setTimeout(()=>location.reload(),1500);
+    } else toast(d.msg||'Error al registrar.',false);
+  }).catch(()=>toast('Error de conexión.',false));
+}
+
+function cambiarEstado(id, estado){
+  const accion = estado === 'Aprobado' ? 'aprobar' : 'rechazar';
+  if(!confirm(`¿Desea ${accion} este permiso?`))return;
+  fetch('/Rrhh/CambiarEstadoPermiso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idPermiso:id,estado})})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast(`Permiso ${estado.toLowerCase()} correctamente.`);setTimeout(()=>location.reload(),1200);}
+    else toast(d.msg||'Error.',false);
+  });
+}
+
+actualizarInfo();
+</script>
+}

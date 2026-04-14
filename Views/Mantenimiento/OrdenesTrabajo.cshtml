@@ -1,0 +1,61 @@
+@model List<ErpPilAndinaWeb.Controllers.OrdenMantRow>
+@{ ViewData["Title"] = "Órdenes de Trabajo"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}.prior-alta{border-left:4px solid #dc3545!important;}.prior-media{border-left:4px solid #fd7e14!important;}.prior-baja{border-left:4px solid #198754!important;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Mantenimiento" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Mantenimiento</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#fd7e14"><i class="bi bi-wrench-adjustable me-2"></i>Órdenes de Trabajo</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#fd7e14;color:#fff" data-bs-toggle="modal" data-bs-target="#modalOM"><i class="bi bi-plus-circle me-1"></i>Nueva Orden</button>
+</div>
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  @foreach(var e in new[]{"","Pendiente","En proceso","Finalizado","Cancelado"}){
+    var activo = ViewBag.Estado==e || (string.IsNullOrEmpty(ViewBag.Estado as string) && e=="");
+    <a href="/Mantenimiento/OrdenesTrabajo@(e!=""?"?estado="+e:"")" class="btn btn-sm" style="@(activo?"background:#fd7e14;color:#fff;border-color:#fd7e14":"border:1px solid #ced4da;color:#6a7fa8")">@(e==""?"Todas":e)</a>
+  }
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>Nro. OM</th><th>Equipo</th><th>Tipo</th><th>Prioridad</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach(var o in Model){
+      var priorColor = o.Prioridad=="Alta"?"danger":o.Prioridad=="Media"?"warning":"success";
+      var estColor = o.Estado=="En proceso"?"primary":o.Estado=="Finalizado"?"success":o.Estado=="Cancelado"?"secondary":"warning";
+      var rowClass = o.Prioridad=="Alta"?"prior-alta":o.Prioridad=="Media"?"prior-media":"prior-baja";
+    <tr class="@rowClass">
+      <td><code style="font-size:.75rem;color:#fd7e14">@o.Numero</code></td>
+      <td><strong>@o.Maquina</strong></td>
+      <td><span class="badge bg-light text-dark" style="font-size:.71rem">@o.TipoMant</span></td>
+      <td><span class="badge bg-@priorColor @(priorColor=="warning"?"text-dark":"")" style="font-size:.71rem">@o.Prioridad</span></td>
+      <td class="text-muted" style="font-size:.78rem">@o.FechaSolicitud.ToString("dd/MM/yy HH:mm")</td>
+      <td><span class="badge bg-@estColor @(estColor=="warning"?"text-dark":"")" style="font-size:.71rem">@o.Estado</span></td>
+      <td class="d-flex gap-1">
+        @if(o.Estado=="Pendiente"){<button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'En proceso')"><i class="bi bi-play"></i> Iniciar</button>}
+        @if(o.Estado=="En proceso"){<button class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'Finalizado')"><i class="bi bi-check2"></i> Finalizar</button>}
+      </td>
+    </tr>
+    }
+    @if(!Model.Any()){<tr><td colspan="7" class="text-center text-muted py-4">No hay órdenes de mantenimiento.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+
+<div class="modal fade" id="modalOM" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#fd7e14;color:#fff"><h5 class="modal-title">Nueva Orden de Mantenimiento</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Equipo / Maquinaria *</label><input id="omMaq" type="number" class="form-control form-control-sm"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Tipo *</label>
+      <select id="omTipo" class="form-select form-select-sm"><option>Correctivo</option><option>Preventivo</option><option>Predictivo</option></select>
+    </div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Prioridad *</label>
+      <select id="omPrior" class="form-select form-select-sm"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+    </div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Descripción del trabajo</label><textarea id="omDesc" class="form-control form-control-sm" rows="3" placeholder="Detalle del trabajo a realizar..."></textarea></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#fd7e14;color:#fff" onclick="crear()"><i class="bi bi-check2 me-1"></i>Crear Orden</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function crear(){const dto={idMaquinaria:parseInt(document.getElementById('omMaq').value),tipoMantenimiento:document.getElementById('omTipo').value,descripcion:document.getElementById('omDesc').value||null,prioridad:document.getElementById('omPrior').value};if(!dto.idMaquinaria){toast('Ingrese el ID del equipo',false);return;}fetch('/Mantenimiento/CrearOrden',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Orden '+d.numero+' creada');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+function cambiar(id,estado){fetch('/Mantenimiento/CambiarEstadoOrden',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,estado})}).then(r=>r.json()).then(d=>{if(d.ok){toast('Estado actualizado');setTimeout(()=>location.reload(),900);}});}
+</script>}

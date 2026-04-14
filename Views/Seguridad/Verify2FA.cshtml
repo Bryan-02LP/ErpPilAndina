@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Verificación 2FA";
+    Layout = "~/Views/Shared/_LayoutAuth.cshtml";
+}
+
+<div style="width:100%;max-width:400px;padding:1rem;">
+    <div class="card shadow-lg border-0" style="border-radius:16px;overflow:hidden;">
+
+        <!-- Cabecera -->
+        <div class="text-center py-4" style="background:#003087;">
+            <img src="~/images/logo_pil_andina.png"
+                 alt="PIL Andina"
+                 style="height:70px;object-fit:contain;" />
+            <p class="text-white mb-0 mt-2" style="font-size:.82rem;opacity:.75;">
+                Verificación de Seguridad
+            </p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-1 text-center" style="color:#003087;">
+                <i class="bi bi-envelope-check me-1"></i> Código por Correo
+            </h5>
+
+            <!-- Indicador de correo destino -->
+            <div class="text-center mb-4 p-3 rounded" style="background:#eef2fb;">
+                <p class="mb-1 text-muted" style="font-size:.78rem;">
+                    Se envió un código de 6 dígitos a:
+                </p>
+                <span class="fw-bold" style="font-size:1rem;color:#003087;">
+                    @ViewBag.CorreoDestino
+                </span>
+                <p class="mb-0 mt-2 text-muted" style="font-size:.75rem;">
+                    <i class="bi bi-clock me-1"></i> El código expira en 5 minutos
+                </p>
+            </div>
+
+            <form asp-action="Verify2FA" method="post">
+                <div class="mb-4">
+                    <input type="text"
+                           name="codigo"
+                           class="form-control text-center fw-bold"
+                           maxlength="6"
+                           placeholder="_ _ _ _ _ _"
+                           style="font-size:1.4rem;letter-spacing:.3rem;border-radius:8px;"
+                           required autofocus
+                           inputmode="numeric"
+                           pattern="[0-9]{6}" />
+                </div>
+
+                <button type="submit"
+                        class="btn w-100 text-white fw-semibold"
+                        style="background:#003087;border:none;padding:.65rem;border-radius:8px;">
+                    <i class="bi bi-shield-check me-1"></i> Verificar Código
+                </button>
+            </form>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger mt-3 py-2" style="font-size:.85rem;">
+                    <i class="bi bi-exclamation-circle me-1"></i>@ViewBag.Error
+                </div>
+            }
+
+            <div class="text-center mt-3">
+                <a href="/Seguridad/Login"
+                   style="font-size:.80rem;color:#888;text-decoration:none;">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al inicio de sesión
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center pb-3" style="font-size:.75rem;color:#aaa;">
+            PIL Andina &copy; @DateTime.Now.Year
+        </div>
+    </div>
+</div>

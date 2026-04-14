@@ -1,0 +1,131 @@
+@model List<ErpPilAndinaWeb.Controllers.AsistenciaRow>
+@{ ViewData["Title"] = "Asistencia"; }
+<style>
+.tbl th{font-size:.77rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <a href="/Rrhh" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>RRHH</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#dc3545"><i class="bi bi-calendar-check me-2"></i>Control de Asistencia</h5>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-secondary" onclick="guardarTodos()">
+      <i class="bi bi-check2-all me-1"></i>Guardar Todos
+    </button>
+  </div>
+</div>
+
+<form method="get" class="mb-3 d-flex gap-2 align-items-center flex-wrap">
+  <input name="fecha" type="date" value="@ViewBag.Fecha" class="form-control form-control-sm" style="max-width:200px">
+  <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i> Ver</button>
+  @{ 
+    var hoy = DateTime.Now.ToString("yyyy-MM-dd");
+    var ayer = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
+  }
+  <a href="/Rrhh/Asistencia?fecha=@hoy" class="btn btn-sm @(ViewBag.Fecha==hoy?"btn-danger":"btn-outline-danger")">Hoy</a>
+  <a href="/Rrhh/Asistencia?fecha=@ayer" class="btn btn-sm btn-outline-secondary">Ayer</a>
+  <span class="ms-auto text-muted" style="font-size:.82rem">
+    Presentes: <strong class="text-success">@Model.Count(a=>a.Tipo=="Presente")</strong> /
+    Ausentes: <strong class="text-danger">@Model.Count(a=>a.Tipo=="Ausente")</strong> /
+    Sin registro: <strong class="text-muted">@Model.Count(a=>a.Tipo=="Sin registro")</strong>
+  </span>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex align-items-center justify-content-between py-2">
+    <span style="font-size:.85rem;font-weight:600;color:#dc3545">
+      <i class="bi bi-calendar3 me-1"></i>@ViewBag.Fecha
+    </span>
+    <span class="badge bg-light text-dark">@Model.Count empleados</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light">
+          <tr><th>#</th><th>Empleado</th><th>Estado</th><th>Hora Entrada</th><th>Hora Salida</th><th>Hs. Extra</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+        @foreach(var a in Model){
+          <tr id="row-@a.IdEmpleado" class="@(a.Tipo=="Ausente"?"table-danger bg-opacity-25":a.Tipo=="Sin registro"?"table-light":"")">
+            <td class="text-muted">@a.IdEmpleado</td>
+            <td><i class="bi bi-person-circle me-1 text-muted"></i>@a.NombreCompleto</td>
+            <td>
+              <select id="tipo-@a.IdEmpleado" class="form-select form-select-sm" style="width:140px" onchange="onTipoChange(@a.IdEmpleado)">
+                @foreach(var t in new[]{"Presente","Ausente","Permiso","Vacaciones","Feriado","Home Office"}){
+                  if(a.Tipo == t){ <option selected>@t</option> } else { <option>@t</option> }
+                }
+              </select>
+            </td>
+            <td>
+              @{ var heVal = a.HoraEntrada.HasValue ? a.HoraEntrada.Value.ToString(@"hh\:mm") : ""; }
+              <input id="he-@a.IdEmpleado" type="time" class="form-control form-control-sm" style="width:110px" value="@heVal">
+            </td>
+            <td>
+              @{ var hsVal = a.HoraSalida.HasValue ? a.HoraSalida.Value.ToString(@"hh\:mm") : ""; }
+              <input id="hs-@a.IdEmpleado" type="time" class="form-control form-control-sm" style="width:110px" value="@hsVal">
+            </td>
+            <td>
+              <input id="hex-@a.IdEmpleado" type="number" class="form-control form-control-sm" style="width:75px"
+                value="@a.HorasExtra.ToString("F1")" min="0" max="8" step="0.5" placeholder="0.0">
+            </td>
+            <td>
+              <button class="btn btn-sm" style="background:#dc3545;color:#fff;font-size:.75rem" onclick="guardar(@a.IdEmpleado)">
+                <i class="bi bi-check2"></i> Guardar
+              </button>
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+const fecha = '@ViewBag.Fecha';
+
+function toast(msg,ok=true){
+  const t=document.getElementById('toast');
+  t.className='alert shadow '+(ok?'alert-success':'alert-danger');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+function onTipoChange(id){
+  const tipo=document.getElementById('tipo-'+id).value;
+  const row=document.getElementById('row-'+id);
+  row.className=tipo==='Ausente'?'table-danger bg-opacity-25':tipo==='Presente'?'':'table-light';
+}
+
+function guardar(id){
+  const tipo=document.getElementById('tipo-'+id).value;
+  const he=document.getElementById('he-'+id).value||null;
+  const hs=document.getElementById('hs-'+id).value||null;
+  const hex=parseFloat(document.getElementById('hex-'+id).value)||0;
+  const dto={idEmpleado:id,fecha,tipo,horaEntrada:he,horaSalida:hs,horasExtra:hex};
+  fetch('/Rrhh/RegistrarAsistencia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>d.ok?toast('Asistencia guardada ✓'):toast(d.msg||'Error',false))
+  .catch(()=>toast('Error de conexión',false));
+}
+
+function guardarTodos(){
+  const ids=[@(string.Join(",", Model.Select(a=>a.IdEmpleado)))];
+  let count=0;
+  ids.forEach(id=>{
+    const tipo=document.getElementById('tipo-'+id)?.value;
+    if(!tipo)return;
+    const he=document.getElementById('he-'+id).value||null;
+    const hs=document.getElementById('hs-'+id).value||null;
+    const hex=parseFloat(document.getElementById('hex-'+id).value)||0;
+    fetch('/Rrhh/RegistrarAsistencia',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({idEmpleado:id,fecha,tipo,horaEntrada:he,horaSalida:hs,horasExtra:hex})})
+    .then(r=>r.json()).then(d=>{if(d.ok)count++;if(count===ids.length)toast(`${count} registros guardados ✓`);});
+  });
+}
+</script>
+}

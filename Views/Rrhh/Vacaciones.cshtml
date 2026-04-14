@@ -1,0 +1,152 @@
+@model List<ErpPilAndinaWeb.Controllers.VacacionRow>
+@{ ViewData["Title"] = "Vacaciones"; }
+<style>
+.tbl th{font-size:.77rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+.saldo-bar{height:8px;border-radius:4px;background:#e9ecef;}
+.saldo-fill{height:8px;border-radius:4px;background:#dc3545;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <a href="/Rrhh" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>RRHH</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#dc3545"><i class="bi bi-umbrella me-2"></i>Gestión de Vacaciones</h5>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <form method="get" class="d-flex gap-2">
+      <input name="anio" type="number" value="@ViewBag.Anio" class="form-control form-control-sm" style="width:90px" min="2020" max="2030">
+      <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+    </form>
+    <button class="btn btn-sm" style="background:#dc3545;color:#fff" data-bs-toggle="modal" data-bs-target="#modalVac">
+      <i class="bi bi-plus-circle me-1"></i>Programar Vacaciones
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-light border mb-3" style="font-size:.82rem">
+  <i class="bi bi-info-circle me-2 text-primary"></i>
+  <strong>Ley Bolivia:</strong> &lt;5 años → 15 días | 5–9 años → 20 días | 10–14 años → 25 días | ≥15 años → 30 días.
+  Los permisos aprobados reducen el saldo disponible de vacaciones.
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>Empleado</th><th>Antigüedad</th>
+            <th class="text-center">Días Legal</th>
+            <th class="text-center">Días Perm.</th>
+            <th class="text-center">Saldo Disp.</th>
+            <th>Desde</th><th>Hasta</th>
+            <th class="text-center">Días Solicit.</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach(var v in Model){
+          var pct = v.DiasLegal > 0 ? (int)((double)v.SaldoVacacion/v.DiasLegal*100) : 0;
+          <tr>
+            <td class="text-muted">@v.IdVacacion</td>
+            <td><strong>@v.Empleado</strong></td>
+            <td style="font-size:.78rem">@v.AniosServicio año@(v.AniosServicio!=1?"s":"")</td>
+            <td class="text-center"><span class="badge bg-primary bg-opacity-75" style="font-size:.72rem">@v.DiasLegal d</span></td>
+            <td class="text-center">
+              @if(v.DiasPermiso>0){
+                <span class="badge bg-warning text-dark" style="font-size:.72rem" title="Días de permiso aprobados que reducen el saldo">-@v.DiasPermiso d</span>
+              } else { <span class="text-muted">—</span> }
+            </td>
+            <td class="text-center">
+              <div style="font-size:.82rem;font-weight:700;color:@(v.SaldoVacacion<=5?"#dc3545":"#198754")">@v.SaldoVacacion d</div>
+              <div class="saldo-bar mt-1"><div class="saldo-fill" style="width:@pct%;background:@(pct>50?"#198754":pct>25?"#fd7e14":"#dc3545")"></div></div>
+            </td>
+            <td style="font-size:.78rem">@v.FechaInicio.ToString("dd/MM/yyyy")</td>
+            <td style="font-size:.78rem">@v.FechaFin.ToString("dd/MM/yyyy")</td>
+            <td class="text-center"><strong>@v.Dias</strong></td>
+            <td>
+              @{ var estCls = v.Estado switch { "Aprobado"=>"success","Rechazado"=>"danger",_=>"warning" }; }
+              <span class="badge bg-@estCls" style="font-size:.71rem">@v.Estado</span>
+            </td>
+          </tr>
+        }
+        @if(!Model.Any()){
+          <tr><td colspan="10" class="text-center text-muted py-4">No hay solicitudes de vacaciones para @ViewBag.Anio.</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Programar Vacaciones -->
+<div class="modal fade" id="modalVac" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#dc3545;color:#fff">
+        <h5 class="modal-title"><i class="bi bi-umbrella me-2"></i>Programar Vacaciones</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-12">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Empleado *</label>
+            <select id="vEmp" class="form-select form-select-sm">
+              @foreach(var e in (ViewBag.Empleados as List<(int Id, string Nombre)> ?? new())){
+                <option value="@e.Id">@e.Nombre</option>
+              }
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Fecha Inicio *</label>
+            <input id="vFI" type="date" class="form-control form-control-sm" onchange="calcVacDias()">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" style="font-size:.82rem">Fecha Fin *</label>
+            <input id="vFF" type="date" class="form-control form-control-sm" onchange="calcVacDias()">
+          </div>
+          <div class="col-12">
+            <div id="vacDiasInfo" class="alert alert-light py-1 px-2 mb-0" style="font-size:.82rem;display:none">
+              <i class="bi bi-calendar-range me-1"></i>Vacaciones: <strong id="vacDiasNum">0</strong> día(s)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm" style="background:#dc3545;color:#fff" onclick="guardarVacacion()">
+          <i class="bi bi-check2 me-1"></i>Registrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3500);}
+
+function calcVacDias(){
+  const fi=document.getElementById('vFI').value, ff=document.getElementById('vFF').value;
+  if(fi&&ff){
+    const dias=Math.round((new Date(ff)-new Date(fi))/(1000*60*60*24))+1;
+    document.getElementById('vacDiasNum').textContent=dias>0?dias:0;
+    document.getElementById('vacDiasInfo').style.display='block';
+  }
+}
+
+function guardarVacacion(){
+  const fi=document.getElementById('vFI').value, ff=document.getElementById('vFF').value;
+  const emp=document.getElementById('vEmp').value;
+  if(!emp||!fi||!ff){toast('Complete todos los campos.',false);return;}
+  if(new Date(ff)<new Date(fi)){toast('La fecha fin debe ser mayor o igual al inicio.',false);return;}
+  fetch('/Rrhh/AgregarVacacion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idEmpleado:parseInt(emp),fechaInicio:fi,fechaFin:ff})})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast(`Vacación registrada: ${d.dias} día(s).`);bootstrap.Modal.getInstance(document.getElementById('modalVac')).hide();setTimeout(()=>location.reload(),1300);}
+    else toast(d.msg||'Error.',false);
+  });
+}
+</script>
+}

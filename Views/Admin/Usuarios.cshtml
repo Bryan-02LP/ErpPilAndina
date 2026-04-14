@@ -1,0 +1,142 @@
+@model List<ErpPilAndinaWeb.Models.Usuario>
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+<style>
+.user-table th{font-size:.75rem;text-transform:uppercase;color:#6c757d;font-weight:600;background:#f8f9ff;}
+.user-table td{vertical-align:middle;font-size:.88rem;}
+.badge-modulo{border-radius:20px;padding:3px 10px;font-size:.73rem;font-weight:600;}
+.edit-inline input{border:1px solid #dee2e6;border-radius:6px;padding:4px 8px;font-size:.83rem;width:100%;}
+.btn-save{background:#003087;color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:.8rem;cursor:pointer;}
+.btn-save:hover{background:#00226b;}
+.toast-ok{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:#003087"><i class="bi bi-people-fill me-2"></i>Gestión de Usuarios</h4>
+    <p class="text-muted mb-0" style="font-size:.84rem">Actualiza correos, activa/desactiva usuarios y resetea intentos fallidos</p>
+  </div>
+  <span class="badge" style="background:#003087;font-size:.8rem;padding:.45rem .9rem;">@Model.Count usuarios</span>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <table class="table user-table mb-0">
+      <thead>
+        <tr>
+          <th class="ps-3">#</th>
+          <th>Usuario</th>
+          <th>Nombre completo</th>
+          <th>Módulo</th>
+          <th>Email principal</th>
+          <th>Email 2FA</th>
+          <th>Estado</th>
+          <th>Intentos</th>
+          <th class="pe-3">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach(var u in Model) {
+          <tr id="row-@u.IdUsuario">
+            <td class="ps-3 text-muted">@u.IdUsuario</td>
+            <td><strong>@u.Username</strong></td>
+            <td>@u.NombreCompleto</td>
+            <td>
+              <span class="badge-modulo" style="background:#eef2fb;color:#003087">
+                @u.ModuloPrincipal
+              </span>
+            </td>
+            <td class="edit-inline">
+              <input type="email" id="email-@u.IdUsuario" value="@u.Email" placeholder="correo@empresa.com" />
+            </td>
+            <td class="edit-inline">
+              <input type="email" id="email2fa-@u.IdUsuario" value="@u.Email2FA" placeholder="correo2fa@gmail.com" />
+            </td>
+            <td>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" @(u.Estado ? "checked" : "")
+                       onchange="toggleEstado(@u.IdUsuario, this)" style="cursor:pointer" />
+              </div>
+            </td>
+            <td>
+              @if(u.IntentosFallidos > 0) {
+                <span class="badge bg-danger">@u.IntentosFallidos</span>
+                <button class="btn btn-sm btn-outline-secondary ms-1 py-0" style="font-size:.72rem"
+                        onclick="resetIntentos(@u.IdUsuario)">Reset</button>
+              } else {
+                <span class="text-muted" style="font-size:.8rem">—</span>
+              }
+            </td>
+            <td class="pe-3">
+              <button class="btn-save" onclick="guardarCorreo(@u.IdUsuario)">
+                <i class="bi bi-floppy"></i> Guardar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Toast notificación -->
+<div class="toast-ok" id="toastOk">
+  <div class="toast show align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg">Operación exitosa</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('toastOk').style.display='none'"></button>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+function guardarCorreo(id) {
+    const email    = document.getElementById('email-'    + id).value;
+    const email2fa = document.getElementById('email2fa-' + id).value;
+    fetch('/Admin/ActualizarCorreo', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({idUsuario: id, email, email2fa})
+    })
+    .then(r => r.json())
+    .then(d => mostrarToast(d.ok, d.msg));
+}
+
+function toggleEstado(id, el) {
+    fetch('/Admin/ToggleEstado', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({idUsuario: id})
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (!d.ok) { el.checked = !el.checked; return; }
+        mostrarToast(true, d.estado ? 'Usuario activado' : 'Usuario desactivado');
+    });
+}
+
+function resetIntentos(id) {
+    fetch('/Admin/ResetearIntentos', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({idUsuario: id})
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.ok) mostrarToast(true, 'Intentos reseteados');
+    });
+}
+
+function mostrarToast(ok, msg) {
+    const t = document.getElementById('toastOk');
+    const m = document.getElementById('toastMsg');
+    const toast = t.querySelector('.toast');
+    toast.className = 'toast show align-items-center border-0 ' + (ok ? 'text-bg-success' : 'text-bg-danger');
+    m.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+}
+</script>
+}

@@ -1,0 +1,69 @@
+@model List<ErpPilAndinaWeb.Controllers.LoteRow>
+@{ ViewData["Title"] = "Lotes de Producción"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Trazabilidad" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Trazabilidad</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#20c997"><i class="bi bi-tags me-2"></i>Lotes de Producción</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#20c997;color:#000" data-bs-toggle="modal" data-bs-target="#modalLote"><i class="bi bi-plus-circle me-1"></i>Registrar Lote</button>
+</div>
+<div class="d-flex gap-2 mb-3 align-items-center">
+  <form method="get" class="d-flex gap-2">
+    <input name="buscar" value="@ViewBag.Buscar" class="form-control form-control-sm" style="max-width:200px" placeholder="Código o producto...">
+    @foreach(var e in new[]{"","Activo","Cuarentena","Liberado","Retirado"}){
+      <input type="hidden" name="estado" value="@(ViewBag.Estado as string ?? "")">
+    }
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  </form>
+  @foreach(var e in new[]{"","Activo","Cuarentena","Liberado","Retirado"}){
+    var activo = ViewBag.Estado==e || (string.IsNullOrEmpty(ViewBag.Estado as string) && e=="");
+    <a href="/Trazabilidad/Lotes@(e!=""?"?estado="+e:"")" class="btn btn-sm" style="@(activo?"background:#20c997;color:#000;border-color:#20c997":"border:1px solid #ced4da;color:#6a7fa8")">@(e==""?"Todos":e)</a>
+  }
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>Código Lote</th><th>Producto</th><th>Producción</th><th>Vencimiento</th><th class="text-end">Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach(var l in Model){
+      var hoyDate = DateOnly.FromDateTime(DateTime.Today);
+      bool proxVencer = l.FechaVenc <= hoyDate.AddDays(30) && l.FechaVenc >= hoyDate;
+      bool vencido = l.FechaVenc < hoyDate;
+      var estColor = l.Estado=="Activo"?"success":l.Estado=="Cuarentena"?"warning":l.Estado=="Retirado"?"danger":"info";
+    <tr>
+      <td><code style="font-size:.75rem;color:#20c997">@l.Codigo</code></td>
+      <td><strong>@l.Producto</strong></td>
+      <td class="text-muted" style="font-size:.78rem">@l.FechaProduccion.ToString("dd/MM/yyyy")</td>
+      <td>
+        <span style="font-size:.78rem" class="@(vencido?"text-danger fw-bold":proxVencer?"text-warning fw-bold":"text-muted")">
+          @l.FechaVenc.ToString("dd/MM/yyyy") @if(vencido){<text>⚠️VENC.</text>}else if(proxVencer){<text>⏰</text>}
+        </span>
+      </td>
+      <td class="text-end">@l.Cantidad.ToString("N2")</td>
+      <td><span class="badge bg-@estColor @(estColor=="warning"?"text-dark":"")" style="font-size:.71rem">@l.Estado</span></td>
+      <td>
+        @if(l.Estado=="Activo"){<button class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size:.75rem" onclick="cambiar(@l.Id,'Cuarentena')"><i class="bi bi-pause-circle"></i></button>}
+        @if(l.Estado=="Cuarentena"){<button class="btn btn-sm btn-outline-success py-0 px-2 ms-1" style="font-size:.75rem" onclick="cambiar(@l.Id,'Liberado')">Liberar</button>}
+        <a href="/Trazabilidad/Rastreo?codigo=@l.Codigo" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1" style="font-size:.75rem"><i class="bi bi-search"></i></a>
+      </td>
+    </tr>
+    }
+    @if(!Model.Any()){<tr><td colspan="7" class="text-center text-muted py-4">Sin lotes registrados.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+
+<div class="modal fade" id="modalLote" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#20c997;color:#000"><h5 class="modal-title">Registrar Lote de Producción</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Orden de Producción *</label><input id="lotProd" type="number" class="form-control form-control-sm" placeholder="ID de la orden de producción"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Cantidad producida *</label><input id="lotCant" type="number" step="0.01" class="form-control form-control-sm" value="0"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Fecha Vencimiento *</label><input id="lotFV" type="date" class="form-control form-control-sm"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#20c997;color:#000" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Registrar</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){const dto={idOrden:parseInt(document.getElementById('lotProd').value),cantidad:parseFloat(document.getElementById('lotCant').value),fechaVencimiento:document.getElementById('lotFV').value};if(!dto.idProducto||!dto.fechaVencimiento){toast('Complete los campos obligatorios',false);return;}fetch('/Trazabilidad/RegistrarLote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Lote '+d.codigo+' registrado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+function cambiar(id,estado){fetch('/Trazabilidad/CambiarEstadoLote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,estado})}).then(r=>r.json()).then(d=>{if(d.ok){toast('Estado actualizado a '+estado);setTimeout(()=>location.reload(),900);}});}
+</script>}

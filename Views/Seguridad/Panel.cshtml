@@ -1,0 +1,143 @@
+@model ErpPilAndinaWeb.Controllers.SeguridadPanelViewModel
+@{ ViewData["Title"] = "Panel de Seguridad"; }
+<style>
+.stat-card{border:none;border-radius:14px;padding:1.3rem 1.5rem;display:flex;align-items:center;gap:1rem;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.stat-icon{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.stat-val{font-size:1.8rem;font-weight:700;line-height:1;}
+.stat-lbl{font-size:.73rem;color:#888;margin-top:2px;}
+.sec{font-weight:700;color:#0d6efd;font-size:.95rem;margin:1.4rem 0 .8rem;padding-bottom:.35rem;border-bottom:2px solid #e8f0fe;}
+.badge-estado{padding:.3rem .7rem;border-radius:20px;font-size:.72rem;font-weight:600;}
+.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;letter-spacing:.04em;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+.btn-sm-ico{width:30px;height:30px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;border:none;cursor:pointer;font-size:.85rem;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold" style="color:#0d6efd"><i class="bi bi-shield-lock me-2"></i>Panel de Seguridad</h4>
+    <p class="text-muted mb-0" style="font-size:.84rem">Gestión de usuarios y monitoreo de accesos — PIL Andina S.A.</p>
+  </div>
+  <span class="badge" style="background:#0d6efd;font-size:.8rem;padding:.45rem 1rem;">Módulo: Seguridad</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#e8f0fe,#fff)">
+      <div class="stat-icon" style="background:#0d6efd"><i class="bi bi-person-check-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#0d6efd">@Model.UsuariosActivos</div><div class="stat-lbl">Usuarios activos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#edfaf3,#fff)">
+      <div class="stat-icon" style="background:#198754"><i class="bi bi-key-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#198754">@Model.LoginsHoy</div><div class="stat-lbl">Logins hoy</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#fff8ee,#fff)">
+      <div class="stat-icon" style="background:#fd7e14"><i class="bi bi-diagram-3-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#fd7e14">@Model.TotalRoles</div><div class="stat-lbl">Roles definidos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#fff0f0,#fff)">
+      <div class="stat-icon" style="background:#dc3545"><i class="bi bi-bell-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#dc3545">@Model.AlertasPendientes</div><div class="stat-lbl">Alertas pendientes</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec"><i class="bi bi-people-fill me-2"></i>Gestión de Usuarios del Sistema</div>
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light"><tr>
+          <th>ID</th><th>Usuario</th><th>Nombre</th><th>Módulo</th><th>Último Acceso</th><th>Intentos</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody>
+        @foreach(var u in Model.Usuarios) {
+          <tr>
+            <td class="text-muted">#@u.IdUsuario</td>
+            <td><i class="bi bi-person-circle me-1 text-secondary"></i><strong>@u.Username</strong></td>
+            <td>@u.NombreCompleto</td>
+            <td><span class="badge" style="background:#e8f0fe;color:#0d6efd;font-weight:600;">@u.Modulo</span></td>
+            <td class="text-muted" style="font-size:.78rem">@(u.UltimoAcceso?.ToString("dd/MM/yy HH:mm") ?? "—")</td>
+            <td>
+              @if(u.IntentosFallidos > 0) {
+                <span class="badge bg-warning text-dark">@u.IntentosFallidos</span>
+              } else { <span class="text-muted">0</span> }
+            </td>
+            <td>
+              @if(u.Estado) { <span class="badge bg-success" style="font-size:.72rem">Activo</span> }
+              else { <span class="badge bg-danger" style="font-size:.72rem">Bloqueado</span> }
+            </td>
+            <td>
+              @if(u.Estado) {
+                <button class="btn-sm-ico bg-danger bg-opacity-10 text-danger me-1" onclick="bloquear(@u.IdUsuario,'@u.Username')" title="Bloquear"><i class="bi bi-lock"></i></button>
+              } else {
+                <button class="btn-sm-ico bg-success bg-opacity-10 text-success me-1" onclick="desbloquear(@u.IdUsuario)" title="Desbloquear"><i class="bi bi-unlock"></i></button>
+              }
+              @if(u.IntentosFallidos > 0) {
+                <button class="btn-sm-ico bg-warning bg-opacity-10 text-warning" onclick="resetIntentos(@u.IdUsuario)" title="Resetear intentos"><i class="bi bi-arrow-counterclockwise"></i></button>
+              }
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="sec"><i class="bi bi-clock-history me-2"></i>Actividad Reciente</div>
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light"><tr><th>Acción</th><th>Usuario</th><th>Módulo</th><th>Fecha / Hora</th><th>IP</th><th>Resultado</th></tr></thead>
+        <tbody>
+        @foreach(var log in Model.LogsRecientes) {
+          <tr>
+            <td><code style="font-size:.75rem">@log.Accion</code></td>
+            <td>@log.Username</td>
+            <td><span style="font-size:.75rem;color:#6a7fa8">@log.Modulo</span></td>
+            <td class="text-muted" style="font-size:.78rem">@log.Fecha.ToString("dd/MM/yy") @log.Hora.ToString("HH:mm")</td>
+            <td><code style="font-size:.72rem;color:#888">@log.Ip</code></td>
+            <td>
+              @{ var cls = log.Resultado=="EXITOSO"?"success":log.Resultado=="FALLIDO"?"danger":log.Resultado=="PENDIENTE"?"warning":"secondary"; }
+              <span class="badge bg-@cls bg-opacity-@(cls=="warning"?"25":"10") text-@cls" style="font-size:.71rem">@log.Resultado</span>
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+function toast(msg, ok=true){
+  const t=document.getElementById('toast');
+  t.className='alert shadow '+(ok?'alert-success':'alert-danger');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+function bloquear(id, user){
+  if(!confirm('¿Bloquear al usuario '+user+'?')) return;
+  fetch('/Seguridad/BloquearUsuario',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{ if(d.ok){toast('Usuario bloqueado');setTimeout(()=>location.reload(),1000);} else toast(d.msg||'Error',false); });
+}
+function desbloquear(id){
+  fetch('/Seguridad/DesbloquearUsuario',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{ if(d.ok){toast('Usuario desbloqueado');setTimeout(()=>location.reload(),1000);} else toast(d.msg||'Error',false); });
+}
+function resetIntentos(id){
+  fetch('/Seguridad/ResetearIntentos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{ if(d.ok){toast('Intentos reseteados');setTimeout(()=>location.reload(),800);} else toast('Error',false); });
+}
+</script>
+}

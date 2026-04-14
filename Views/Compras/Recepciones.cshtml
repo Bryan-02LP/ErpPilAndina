@@ -1,0 +1,34 @@
+@model List<ErpPilAndinaWeb.Controllers.RecepcionRow>
+@{ ViewData["Title"] = "Recepciones"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Compras" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Compras</a><h5 class="mb-0 fw-bold mt-1" style="color:#6f42c1"><i class="bi bi-box-arrow-in-down me-2"></i>Recepciones de Mercancía</h5></div>
+  <button class="btn btn-sm" style="background:#6f42c1;color:#fff" data-bs-toggle="modal" data-bs-target="#modalRec"><i class="bi bi-plus-circle me-1"></i>Registrar Recepción</button>
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Nro. OC</th><th>Proveedor</th><th>Fecha</th><th>Estado</th><th>Observaciones</th></tr></thead>
+    <tbody>
+    @foreach(var r in Model){
+    <tr><td class="text-muted">@r.Id</td><td><code style="font-size:.75rem;color:#6f42c1">@r.NumOC</code></td><td>@r.Proveedor</td>
+      <td class="text-muted" style="font-size:.78rem">@r.Fecha.ToString("dd/MM/yyyy")</td>
+      <td><span class="badge bg-success" style="font-size:.71rem">@r.Estado</span></td>
+      <td style="font-size:.78rem;color:#888">@r.Observaciones</td>
+    </tr>}
+    @if(!Model.Any()){<tr><td colspan="6" class="text-center text-muted py-4">Sin recepciones.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+<div class="modal fade" id="modalRec" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#6f42c1;color:#fff"><h5 class="modal-title">Registrar Recepción</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Orden de Compra *</label><input id="rOC" type="number" class="form-control form-control-sm" placeholder="ID de la OC aprobada"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Observaciones</label><textarea id="rObs" class="form-control form-control-sm" rows="3" placeholder="Condición de la mercancía, diferencias..."></textarea></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#6f42c1;color:#fff" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Registrar</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){const dto={idOc:parseInt(document.getElementById('rOC').value),observaciones:document.getElementById('rObs').value||null};if(!dto.idOc){toast('Ingrese el ID de la OC',false);return;}fetch('/Compras/RegistrarRecepcion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Recepción registrada');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+</script>}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ERP PIL Andina</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        :root { --pil-blue:#003087; --pil-red:#C8102E; --sidebar-w:240px; }
+        body { background:#f4f6f9; }
+        .topbar { height:56px; background:var(--pil-blue); position:fixed; top:0; left:0; right:0; z-index:1030; display:flex; align-items:center; padding:0 1rem; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+        .topbar .brand { color:#fff; font-weight:700; font-size:1.1rem; text-decoration:none; display:flex; align-items:center; gap:8px; }
+        .topbar .user-info { margin-left:auto; color:#cdd9f0; font-size:.85rem; display:flex; align-items:center; gap:10px; }
+        .topbar .rol-badge { background:rgba(255,255,255,.15); border-radius:20px; padding:2px 10px; font-size:.75rem; color:#cdd9f0; }
+        .topbar .btn-logout { background:var(--pil-red); border:none; color:#fff; padding:4px 12px; border-radius:4px; font-size:.8rem; text-decoration:none; }
+        .topbar .btn-logout:hover { background:#a50d23; color:#fff; }
+        .sidebar { position:fixed; top:56px; left:0; bottom:0; width:var(--sidebar-w); background:#fff; border-right:1px solid #e0e6ef; overflow-y:auto; z-index:1020; padding:1rem 0; }
+        .sidebar .section-label { font-size:.68rem; font-weight:700; color:#8a9ab5; text-transform:uppercase; letter-spacing:.08em; padding:.6rem 1.2rem .2rem; }
+        .sidebar .nav-link { color:#3a4a6b; padding:.45rem 1.2rem; display:flex; align-items:center; gap:10px; font-size:.86rem; border-left:3px solid transparent; transition:all .15s; }
+        .sidebar .nav-link i { font-size:.95rem; width:16px; text-align:center; color:#6a7fa8; }
+        .sidebar .nav-link:hover { background:#eef2fb; color:var(--pil-blue); border-left-color:var(--pil-blue); }
+        .sidebar .nav-link:hover i { color:var(--pil-blue); }
+        .sidebar .nav-link.active { background:#eef2fb; color:var(--pil-blue); border-left-color:var(--pil-red); font-weight:600; }
+        .sidebar .nav-link.active i { color:var(--pil-blue); }
+        .sidebar-divider { border-top:1px solid #e8edf5; margin:.4rem 1.2rem; }
+        .sidebar-summary { margin:.5rem 1rem; background:#f8f9fc; border-radius:10px; padding:.7rem .9rem; border:1px solid #e5eaf3; }
+        .sidebar-summary .ss-title { font-size:.7rem; font-weight:700; color:#8a9ab5; text-transform:uppercase; letter-spacing:.06em; }
+        .sidebar-summary .ss-val { font-size:1.15rem; font-weight:700; color:#003087; line-height:1.1; }
+        .sidebar-summary .ss-sub { font-size:.71rem; color:#8a9ab5; }
+        .main-content { margin-left:var(--sidebar-w); margin-top:56px; padding:1.8rem; min-height:calc(100vh - 56px); }
+        .module-card { background:#fff; border-radius:10px; border:1px solid #e0e6ef; padding:1.5rem; text-align:center; transition:all .2s; text-decoration:none; color:inherit; display:block; }
+        .module-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,48,135,.12); border-color:var(--pil-blue); color:var(--pil-blue); }
+        .module-card .icon-wrap { width:54px; height:54px; border-radius:12px; background:#eef2fb; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; }
+        .module-card i { font-size:1.6rem; color:var(--pil-blue); }
+        .module-card h6 { font-weight:600; margin:0; font-size:.9rem; }
+        .module-card p { font-size:.75rem; color:#7a8bad; margin:.3rem 0 0; }
+    </style>
+</head>
+<body>
+@{
+    var _modulo = Context.Session.GetString("ModuloPrincipal") ?? "";
+    var _ctrl   = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var _action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool _isAdmin = _modulo == "Admin";
+    string Ac(string c, string a = "") => (_ctrl == c && (a == "" || _action == a)) ? "active" : "";
+}
+<div class="topbar">
+    <a class="brand" href="@(_isAdmin ? "/" : $"/{_modulo}")">
+        <img src="~/images/logo_pil_andina.png" alt="PIL Andina" style="height:38px;object-fit:contain;" />
+    </a>
+    <div class="user-info">
+        <span class="rol-badge"><i class="bi bi-person-badge"></i> @_modulo</span>
+        <i class="bi bi-person-circle" style="font-size:1.2rem"></i>
+        <span>@(ViewBag.Username ?? Context.Session.GetString("Username") ?? "Usuario")</span>
+        <a class="btn-logout" href="/Seguridad/Logout"><i class="bi bi-box-arrow-right"></i> Salir</a>
+    </div>
+</div>
+
+<div class="sidebar">
+
+    @* ══════════════════════════════════
+       ADMIN — sin cambios, perfecto
+       ══════════════════════════════════ *@
+    @if (_isAdmin) {
+        <div class="section-label">Navegación</div>
+        <a class="nav-link @Ac("Home")" href="/"><i class="bi bi-house"></i> Inicio</a>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Administración</div>
+        <a class="nav-link @Ac("Admin","Index")"    href="/Admin"><i class="bi bi-speedometer2"></i> Dashboard Admin</a>
+        <a class="nav-link @Ac("Panel")"            href="/Panel/Actividad"><i class="bi bi-activity"></i> Panel Actividad</a>
+        <a class="nav-link @Ac("Admin","Usuarios")" href="/Admin/Usuarios"><i class="bi bi-people-fill"></i> Gestión Usuarios</a>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Todos los Módulos</div>
+        <a class="nav-link @Ac("Seguridad","Panel")" href="/Seguridad/Panel"><i class="bi bi-shield-lock"></i> Seguridad</a>
+        <a class="nav-link @Ac("Produccion")"   href="/Produccion"><i class="bi bi-gear-wide-connected"></i> Producción</a>
+        <a class="nav-link @Ac("Contabilidad")" href="/Contabilidad"><i class="bi bi-calculator"></i> Contabilidad</a>
+        <a class="nav-link @Ac("Calidad")"      href="/Calidad"><i class="bi bi-check2-circle"></i> Calidad</a>
+        <a class="nav-link @Ac("Inventario")"   href="/Inventario"><i class="bi bi-box-seam"></i> Inventario</a>
+        <a class="nav-link @Ac("Compras")"      href="/Compras"><i class="bi bi-cart3"></i> Compras</a>
+        <a class="nav-link @Ac("Rrhh")"         href="/Rrhh"><i class="bi bi-people"></i> RRHH</a>
+        <a class="nav-link @Ac("Mantenimiento")" href="/Mantenimiento"><i class="bi bi-tools"></i> Mantenimiento</a>
+        <a class="nav-link @Ac("Trazabilidad")" href="/Trazabilidad"><i class="bi bi-truck"></i> Trazabilidad</a>
+        <a class="nav-link @Ac("Ventas")"       href="/Ventas"><i class="bi bi-graph-up-arrow"></i> Ventas</a>
+    }
+
+    @* ══════════════════════════════════
+       SEGURIDAD
+       ══════════════════════════════════ *@
+    @if (_modulo == "Seguridad") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Seguridad TI</div>
+            <div class="ss-val"><i class="bi bi-shield-lock text-primary" style="font-size:1rem"></i> Activo</div>
+            <div class="ss-sub">PIL Andina Bolivia</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Seguridad</div>
+        <a class="nav-link @Ac("Seguridad","Panel")"   href="/Seguridad/Panel"><i class="bi bi-shield-lock"></i> Panel de Seguridad</a>
+        <a class="nav-link @Ac("Panel","Actividad")"   href="/Panel/Actividad"><i class="bi bi-activity"></i> Log de Accesos</a>
+    }
+
+    @* ══════════════════════════════════
+       RRHH
+       ══════════════════════════════════ *@
+    @if (_modulo == "RRHH") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Recursos Humanos</div>
+            <div class="ss-val"><i class="bi bi-people-fill text-danger" style="font-size:1rem"></i> RRHH</div>
+            <div class="ss-sub">Gestión del personal</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Recursos Humanos</div>
+        <a class="nav-link @Ac("Rrhh","Index")"       href="/Rrhh"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Rrhh","Empleados")"   href="/Rrhh/Empleados"><i class="bi bi-person-vcard"></i> Empleados</a>
+        <a class="nav-link @Ac("Rrhh","Asistencia")"  href="/Rrhh/Asistencia"><i class="bi bi-calendar-check"></i> Asistencia</a>
+        <a class="nav-link @Ac("Rrhh","Permisos")"    href="/Rrhh/Permisos"><i class="bi bi-file-earmark-text"></i> Permisos</a>
+        <a class="nav-link @Ac("Rrhh","Vacaciones")"  href="/Rrhh/Vacaciones"><i class="bi bi-umbrella"></i> Vacaciones</a>
+        <a class="nav-link @Ac("Rrhh","Planilla")"    href="/Rrhh/Planilla"><i class="bi bi-cash-coin"></i> Planilla</a>
+    }
+
+    @* ══════════════════════════════════
+       INVENTARIO
+       ══════════════════════════════════ *@
+    @if (_modulo == "Inventario") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-box-seam text-primary" style="font-size:1rem"></i> Inventario</div>
+            <div class="ss-sub">Control de stock y materias primas</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Inventario PIL</div>
+        <a class="nav-link @Ac("Inventario","Index")"       href="/Inventario"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Inventario","Productos")"   href="/Inventario/Productos"><i class="bi bi-upc-scan"></i> Productos PIL</a>
+        <a class="nav-link @Ac("Inventario","Movimientos")" href="/Inventario/Movimientos"><i class="bi bi-arrow-left-right"></i> Movimientos</a>
+        <a class="nav-link @Ac("Inventario","Alertas")"     href="/Inventario/Alertas"><i class="bi bi-bell"></i> Alertas Stock</a>
+    }
+
+    @* ══════════════════════════════════
+       COMPRAS
+       ══════════════════════════════════ *@
+    @if (_modulo == "Compras") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-cart3 text-success" style="font-size:1rem"></i> Compras</div>
+            <div class="ss-sub">Órdenes y proveedores</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Compras PIL</div>
+        <a class="nav-link @Ac("Compras","Index")"       href="/Compras"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Compras","Ordenes")"     href="/Compras/Ordenes"><i class="bi bi-file-earmark-text"></i> Órdenes de Compra</a>
+        <a class="nav-link @Ac("Compras","Proveedores")" href="/Compras/Proveedores"><i class="bi bi-building"></i> Proveedores</a>
+        <a class="nav-link @Ac("Compras","Recepciones")" href="/Compras/Recepciones"><i class="bi bi-box-arrow-in-down"></i> Recepciones</a>
+    }
+
+    @* ══════════════════════════════════
+       VENTAS
+       ══════════════════════════════════ *@
+    @if (_modulo == "Ventas") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-graph-up-arrow text-success" style="font-size:1rem"></i> Ventas</div>
+            <div class="ss-sub">Pedidos, clientes y facturación</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Ventas PIL</div>
+        <a class="nav-link @Ac("Ventas","Index")"    href="/Ventas"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Ventas","Pedidos")"  href="/Ventas/Pedidos"><i class="bi bi-bag-check"></i> Pedidos</a>
+        <a class="nav-link @Ac("Ventas","Clientes")" href="/Ventas/Clientes"><i class="bi bi-person-lines-fill"></i> Clientes</a>
+        <a class="nav-link @Ac("Ventas","Facturas")" href="/Ventas/Facturas"><i class="bi bi-receipt"></i> Facturas</a>
+    }
+
+    @* ══════════════════════════════════
+       PRODUCCION
+       ══════════════════════════════════ *@
+    @if (_modulo == "Produccion") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-gear-wide-connected text-warning" style="font-size:1rem"></i> Producción</div>
+            <div class="ss-sub">Órdenes, líneas y turnos</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Producción PIL</div>
+        <a class="nav-link @Ac("Produccion","Index")"       href="/Produccion"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Produccion","OrdenesProd")" href="/Produccion/OrdenesProd"><i class="bi bi-file-earmark-ruled"></i> Órdenes de Prod.</a>
+        <a class="nav-link @Ac("Produccion","Lineas")"      href="/Produccion/Lineas"><i class="bi bi-diagram-3"></i> Líneas / Etapas</a>
+        <a class="nav-link @Ac("Produccion","Turnos")"      href="/Produccion/Turnos"><i class="bi bi-clock-history"></i> Turnos de Planta</a>
+    }
+
+    @* ══════════════════════════════════
+       CALIDAD
+       ══════════════════════════════════ *@
+    @if (_modulo == "Calidad") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-check2-circle text-info" style="font-size:1rem"></i> Calidad</div>
+            <div class="ss-sub">Inspecciones y KPI</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Calidad PIL</div>
+        <a class="nav-link @Ac("Calidad","Index")"           href="/Calidad"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Calidad","Inspecciones")"    href="/Calidad/Inspecciones"><i class="bi bi-clipboard-check"></i> Inspecciones</a>
+        <a class="nav-link @Ac("Calidad","NoConformidades")" href="/Calidad/NoConformidades"><i class="bi bi-exclamation-triangle"></i> No Conformidades</a>
+        <a class="nav-link @Ac("Calidad","Indicadores")"     href="/Calidad/Indicadores"><i class="bi bi-bar-chart-line"></i> Indicadores KPI</a>
+    }
+
+    @* ══════════════════════════════════
+       CONTABILIDAD
+       ══════════════════════════════════ *@
+    @if (_modulo == "Contabilidad") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-calculator text-secondary" style="font-size:1rem"></i> Contabilidad</div>
+            <div class="ss-sub">Asientos, cuentas y activos</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Contabilidad PIL</div>
+        <a class="nav-link @Ac("Contabilidad","Index")"         href="/Contabilidad"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Contabilidad","Asientos")"      href="/Contabilidad/Asientos"><i class="bi bi-journal-text"></i> Asientos Contables</a>
+        <a class="nav-link @Ac("Contabilidad","CuentasPagar")"  href="/Contabilidad/CuentasPagar"><i class="bi bi-arrow-up-circle"></i> Cuentas por Pagar</a>
+        <a class="nav-link @Ac("Contabilidad","CuentasCobrar")" href="/Contabilidad/CuentasCobrar"><i class="bi bi-arrow-down-circle"></i> Cuentas por Cobrar</a>
+    }
+
+    @* ══════════════════════════════════
+       MANTENIMIENTO
+       ══════════════════════════════════ *@
+    @if (_modulo == "Mantenimiento") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-tools text-danger" style="font-size:1rem"></i> Mantenimiento</div>
+            <div class="ss-sub">Equipos y órdenes de trabajo</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Mantenimiento PIL</div>
+        <a class="nav-link @Ac("Mantenimiento","Index")"          href="/Mantenimiento"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Mantenimiento","OrdenesTrabajo")" href="/Mantenimiento/OrdenesTrabajo"><i class="bi bi-wrench-adjustable"></i> Órdenes de Trabajo</a>
+        <a class="nav-link @Ac("Mantenimiento","Equipos")"        href="/Mantenimiento/Equipos"><i class="bi bi-cpu"></i> Equipos</a>
+        <a class="nav-link @Ac("Mantenimiento","Preventivo")"     href="/Mantenimiento/Preventivo"><i class="bi bi-calendar2-check"></i> Mant. Preventivo</a>
+    }
+
+    @* ══════════════════════════════════
+       TRAZABILIDAD
+       ══════════════════════════════════ *@
+    @if (_modulo == "Trazabilidad") {
+        <div class="sidebar-summary">
+            <div class="ss-title">Mi módulo</div>
+            <div class="ss-val"><i class="bi bi-truck text-primary" style="font-size:1rem"></i> Trazabilidad</div>
+            <div class="ss-sub">Lotes, despachos y rastreo</div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">Trazabilidad PIL</div>
+        <a class="nav-link @Ac("Trazabilidad","Index")"     href="/Trazabilidad"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="nav-link @Ac("Trazabilidad","Lotes")"     href="/Trazabilidad/Lotes"><i class="bi bi-tags"></i> Lotes</a>
+        <a class="nav-link @Ac("Trazabilidad","Rastreo")"   href="/Trazabilidad/Rastreo"><i class="bi bi-search"></i> Rastreo de Lote</a>
+        <a class="nav-link @Ac("Trazabilidad","Despachos")" href="/Trazabilidad/Despachos"><i class="bi bi-send"></i> Despachos</a>
+    }
+
+</div>
+<div class="main-content">@RenderBody()</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

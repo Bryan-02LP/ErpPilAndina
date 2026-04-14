@@ -1,0 +1,412 @@
+@model ErpPilAndinaWeb.Models.PanelActividadViewModel
+@{
+    ViewData["Title"] = "Panel de Actividad";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --azul:    #003087;
+        --azul2:   #0055cc;
+        --verde:   #198754;
+        --rojo:    #dc3545;
+        --naranja: #fd7e14;
+        --gris:    #6c757d;
+    }
+
+    .stat-card {
+        border: none;
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 12px rgba(0,0,0,.07);
+        transition: transform .15s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-icon {
+        width: 52px; height: 52px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    .stat-val  { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .stat-lbl  { font-size: .75rem; color: #888; margin-top: 2px; }
+
+    .panel-card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.07);
+        overflow: hidden;
+    }
+    .panel-header {
+        background: var(--azul);
+        color: white;
+        padding: .85rem 1.2rem;
+        font-weight: 600;
+        font-size: .92rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .tbl-actividad thead th {
+        background: #f4f7ff;
+        color: #555;
+        font-size: .75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border: none;
+        padding: .65rem 1rem;
+    }
+    .tbl-actividad tbody td {
+        font-size: .82rem;
+        vertical-align: middle;
+        padding: .6rem 1rem;
+        border-color: #f0f0f0;
+    }
+    .tbl-actividad tbody tr:hover { background: #f8faff; }
+
+    .badge-accion {
+        font-size: .7rem;
+        padding: .3em .65em;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+    .badge-dispositivo {
+        font-size: .7rem;
+        background: #eef2fb;
+        color: #003087;
+        padding: .25em .6em;
+        border-radius: 5px;
+    }
+
+    .alerta-item {
+        border-left: 4px solid;
+        border-radius: 8px;
+        padding: .7rem 1rem;
+        margin-bottom: .6rem;
+        background: #fff;
+        box-shadow: 0 1px 6px rgba(0,0,0,.05);
+        display: flex;
+        align-items: flex-start;
+        gap: .75rem;
+    }
+    .alerta-item.alto   { border-color: var(--rojo); }
+    .alerta-item.medio  { border-color: var(--naranja); }
+    .alerta-item.bajo   { border-color: var(--verde); }
+
+    .filtros-bar {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: .75rem 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .btn-atender {
+        font-size: .7rem;
+        padding: .2em .6em;
+        border-radius: 5px;
+    }
+</style>
+
+<!-- Encabezado -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="mb-0 fw-bold" style="color:var(--azul);">
+            <i class="bi bi-activity me-2"></i>Panel de Actividad
+        </h4>
+        <p class="text-muted mb-0" style="font-size:.82rem;">
+            Monitoreo en tiempo real · @DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy",
+            new System.Globalization.CultureInfo("es-BO"))
+        </p>
+    </div>
+    <a href="/Panel/Actividad" class="btn btn-sm btn-outline-primary" style="border-radius:8px;">
+        <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
+    </a>
+</div>
+
+<!-- ── ESTADÍSTICAS RÁPIDAS ───────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="stat-card" style="background:#eef5ff;">
+            <div class="stat-icon" style="background:#003087;color:white;">
+                <i class="bi bi-bar-chart-fill"></i>
+            </div>
+            <div>
+                <div class="stat-val" style="color:#003087;">@Model.AccesosHoy</div>
+                <div class="stat-lbl">Accesos hoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="stat-card" style="background:#eafaf1;">
+            <div class="stat-icon" style="background:#198754;color:white;">
+                <i class="bi bi-shield-check-fill"></i>
+            </div>
+            <div>
+                <div class="stat-val" style="color:#198754;">@Model.LoginsExitososHoy</div>
+                <div class="stat-lbl">Logins exitosos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="stat-card" style="background:#fff4f4;">
+            <div class="stat-icon" style="background:#dc3545;color:white;">
+                <i class="bi bi-shield-x-fill"></i>
+            </div>
+            <div>
+                <div class="stat-val" style="color:#dc3545;">@Model.IntentosFallidosHoy</div>
+                <div class="stat-lbl">Intentos fallidos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="stat-card" style="background:#fff8ec;">
+            <div class="stat-icon" style="background:#fd7e14;color:white;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div>
+                <div class="stat-val" style="color:#fd7e14;">@Model.AlertasPendientes</div>
+                <div class="stat-lbl">Alertas pendientes</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="stat-card" style="background:#f0f4ff;">
+            <div class="stat-icon" style="background:#0055cc;color:white;">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="stat-val" style="color:#0055cc;">@Model.UsuariosActivosHoy</div>
+                <div class="stat-lbl">Usuarios activos</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- ── TABLA DE ACCESOS ─────────────────────────── -->
+    <div class="col-12 col-xl-8">
+        <div class="panel-card">
+            <div class="panel-header">
+                <i class="bi bi-clock-history"></i> Accesos Recientes
+            </div>
+            <div class="p-3">
+
+                <!-- Filtros -->
+                <form method="get" action="/Panel/Actividad" class="filtros-bar">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-3">
+                            <label style="font-size:.72rem;color:#666;">Usuario</label>
+                            <select name="filtroUsuario" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                @foreach (var u in new[]{"admin","fabricio","samuel","rolando","isai","paola","sebastian","katerin"})
+                                {
+                                    @if(ViewBag.FiltroUsuario == u){<option value="@u" selected>@u</option>}else{<option value="@u">@u</option>}
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <label style="font-size:.72rem;color:#666;">Acción</label>
+                            <select name="filtroAccion" class="form-select form-select-sm">
+                                <option value="">Todas</option>
+                                @foreach (var a in new[]{"LOGIN_EXITOSO","LOGIN_FALLIDO","LOGOUT","SOLICITUD_2FA","2FA_FALLIDO"})
+                                {
+                                    @if(ViewBag.FiltroAccion == a){<option value="@a" selected>@a</option>}else{<option value="@a">@a</option>}
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <label style="font-size:.72rem;color:#666;">Fecha</label>
+                            <input type="date" name="filtroFecha" class="form-control form-control-sm"
+                                   value="@ViewBag.FiltroFecha" />
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-sm w-100"
+                                    style="background:var(--azul);color:white;border-radius:7px;">
+                                <i class="bi bi-funnel me-1"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Tabla -->
+                <div class="table-responsive">
+                    <table class="table tbl-actividad mb-0">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Fecha / Hora</th>
+                                <th>IP</th>
+                                <th>Acción</th>
+                                <th>Módulo</th>
+                                <th>Dispositivo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.AccesosRecientes.Any())
+                            {
+                                foreach (var log in Model.AccesosRecientes)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold">@log.Username</span><br/>
+                                            <span class="text-muted" style="font-size:.72rem;">@log.NombreCompleto</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" style="background:#eef2fb;color:#003087;font-size:.7rem;">
+                                                @log.Rol
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @log.Fecha.ToString("dd/MM/yyyy")<br/>
+                                            <span class="text-muted" style="font-size:.72rem;">
+                                                @log.Hora.ToString("HH:mm:ss")
+                                            </span>
+                                        </td>
+                                        <td style="font-family:monospace;font-size:.78rem;">@log.IpOrigen</td>
+                                        <td>
+                                            <span class="badge-accion bg-@log.ColorEstado text-white">
+                                                @log.Accion.Replace("_"," ")
+                                            </span>
+                                        </td>
+                                        <td>@log.Modulo</td>
+                                        <td>
+                                            <span class="badge-dispositivo">
+                                                @if (log.Dispositivo == "Windows") { <i class="bi bi-windows me-1"></i> }
+                                                else if (log.Dispositivo == "Android") { <i class="bi bi-phone me-1"></i> }
+                                                else if (log.Dispositivo is "iPhone" or "iPad") { <i class="bi bi-apple me-1"></i> }
+                                                else if (log.Dispositivo == "Mac") { <i class="bi bi-laptop me-1"></i> }
+                                                else { <i class="bi bi-question-circle me-1"></i> }
+                                                @log.Dispositivo · @log.Navegador
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-@log.ColorEstado">
+                                                @log.Resultado
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                                        No hay registros con los filtros aplicados
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span style="font-size:.75rem;color:#888;">
+                        Página @ViewBag.PaginaActual · 15 registros por página
+                    </span>
+                    <div class="d-flex gap-1">
+                        @if (ViewBag.PaginaActual > 1)
+                        {
+                            <a href="/Panel/Actividad?pagina=@(ViewBag.PaginaActual - 1)&filtroUsuario=@ViewBag.FiltroUsuario&filtroAccion=@ViewBag.FiltroAccion&filtroFecha=@ViewBag.FiltroFecha"
+                               class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        }
+                        <a href="/Panel/Actividad?pagina=@(ViewBag.PaginaActual + 1)&filtroUsuario=@ViewBag.FiltroUsuario&filtroAccion=@ViewBag.FiltroAccion&filtroFecha=@ViewBag.FiltroFecha"
+                           class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── ALERTAS ───────────────────────────────────── -->
+    <div class="col-12 col-xl-4">
+        <div class="panel-card h-100">
+            <div class="panel-header" style="background:#c0392b;">
+                <i class="bi bi-bell-fill"></i> Alertas de Seguridad
+                @if (Model.AlertasPendientes > 0)
+                {
+                    <span class="badge bg-white text-danger ms-auto">@Model.AlertasPendientes</span>
+                }
+            </div>
+            <div class="p-3">
+                @if (Model.Alertas.Any())
+                {
+                    foreach (var alerta in Model.Alertas)
+                    {
+                        string nivel = alerta.NivelCriticidad.ToLower();
+                        string icono = nivel == "alto" ? "bi-exclamation-octagon-fill text-danger"
+                                     : nivel == "medio" ? "bi-exclamation-triangle-fill text-warning"
+                                     : "bi-info-circle-fill text-success";
+                        <div class="alerta-item @nivel">
+                            <i class="bi @icono fs-5 mt-1"></i>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold" style="font-size:.8rem;">
+                                    @alerta.Username
+                                    <span class="badge ms-1"
+                                          style="background:@(nivel=="alto"?"#dc3545":nivel=="medio"?"#fd7e14":"#198754");
+                                                 color:white;font-size:.65rem;">
+                                        @alerta.NivelCriticidad
+                                    </span>
+                                </div>
+                                <div style="font-size:.75rem;color:#555;margin:.2rem 0;">
+                                    @alerta.Descripcion
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span style="font-size:.7rem;color:#aaa;">
+                                        @alerta.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                    <button class="btn btn-sm btn-outline-secondary btn-atender"
+                                            onclick="atenderAlerta(@alerta.IdAlerta, this)">
+                                        <i class="bi bi-check2"></i> Atender
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-shield-check fs-2 text-success d-block mb-2"></i>
+                        <span style="font-size:.83rem;">Sin alertas pendientes</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+function atenderAlerta(id, btn) {
+    fetch('/Panel/AtenderAlerta', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'idAlerta=' + id
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            btn.closest('.alerta-item').style.opacity = '0';
+            btn.closest('.alerta-item').style.transition = 'opacity .3s';
+            setTimeout(() => btn.closest('.alerta-item').remove(), 300);
+        }
+    });
+}
+</script>
+}

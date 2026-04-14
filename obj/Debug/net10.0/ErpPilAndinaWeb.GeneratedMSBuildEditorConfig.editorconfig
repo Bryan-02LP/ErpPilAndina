@@ -1,0 +1,239 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFramework = net10.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.RootNamespace = ErpPilAndinaWeb
+build_property.RootNamespace = ErpPilAndinaWeb
+build_property.ProjectDir = C:\Users\BRYAN\Desktop\Proyectos\quinto\base_de_datos\V5\ErpPilAndinaWeb\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\BRYAN\Desktop\Proyectos\quinto\base_de_datos\V5\ErpPilAndinaWeb
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Admin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Admin/Usuarios.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVXN1YXJpb3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Calidad/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsaWRhZFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Calidad/Indicadores.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsaWRhZFxJbmRpY2Fkb3Jlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Calidad/Inspecciones.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsaWRhZFxJbnNwZWNjaW9uZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Calidad/NoConformidades.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FsaWRhZFxOb0NvbmZvcm1pZGFkZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Compras/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHJhc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Compras/Ordenes.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHJhc1xPcmRlbmVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Compras/Proveedores.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHJhc1xQcm92ZWVkb3Jlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Compras/Recepciones.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29tcHJhc1xSZWNlcGNpb25lcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Contabilidad/Asientos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29udGFiaWxpZGFkXEFzaWVudG9zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Contabilidad/CuentasCobrar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29udGFiaWxpZGFkXEN1ZW50YXNDb2JyYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Contabilidad/CuentasPagar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29udGFiaWxpZGFkXEN1ZW50YXNQYWdhci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Contabilidad/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ29udGFiaWxpZGFkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Inventario/Alertas.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YXJpb1xBbGVydGFzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Inventario/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YXJpb1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Inventario/Movimientos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YXJpb1xNb3ZpbWllbnRvcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Inventario/Productos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52ZW50YXJpb1xQcm9kdWN0b3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Mantenimiento/Equipos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFudGVuaW1pZW50b1xFcXVpcG9zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Mantenimiento/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFudGVuaW1pZW50b1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Mantenimiento/OrdenesTrabajo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFudGVuaW1pZW50b1xPcmRlbmVzVHJhYmFqby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Mantenimiento/Preventivo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFudGVuaW1pZW50b1xQcmV2ZW50aXZvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Panel/Actividad.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFuZWxcQWN0aXZpZGFkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Produccion/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjY2lvblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Produccion/Lineas.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjY2lvblxMaW5lYXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Produccion/OrdenesProd.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjY2lvblxPcmRlbmVzUHJvZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Produccion/Turnos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjY2lvblxUdXJub3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Asistencia.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxBc2lzdGVuY2lhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Empleados.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxFbXBsZWFkb3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Permisos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxQZXJtaXNvcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Planilla.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxQbGFuaWxsYS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Rrhh/Vacaciones.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUnJoaFxWYWNhY2lvbmVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Seguridad/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2VndXJpZGFkXExvZ2luLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Seguridad/Panel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2VndXJpZGFkXFBhbmVsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Seguridad/Verify2FA.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2VndXJpZGFkXFZlcmlmeTJGQS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Shared/_LayoutAuth.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXRBdXRoLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Trazabilidad/Despachos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVHJhemFiaWxpZGFkXERlc3BhY2hvcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Trazabilidad/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVHJhemFiaWxpZGFkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Trazabilidad/Lotes.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVHJhemFiaWxpZGFkXExvdGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Trazabilidad/Rastreo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVHJhemFiaWxpZGFkXFJhc3RyZW8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Ventas/Clientes.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGFzXENsaWVudGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Ventas/Facturas.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGFzXEZhY3R1cmFzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Ventas/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGFzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Ventas/Pedidos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudGFzXFBlZGlkb3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/BRYAN/Desktop/Proyectos/quinto/base_de_datos/V5/ErpPilAndinaWeb/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-fcx9mewwav

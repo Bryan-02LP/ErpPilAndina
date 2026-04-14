@@ -1,0 +1,47 @@
+@model List<ErpPilAndinaWeb.Controllers.TurnoRow>
+@{ ViewData["Title"] = "Turnos de Planta"; }
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Produccion" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Producción</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#003087"><i class="bi bi-clock-history me-2"></i>Turnos de Planta</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#003087;color:#fff" data-bs-toggle="modal" data-bs-target="#modalTurno"><i class="bi bi-plus-circle me-1"></i>Nuevo Turno</button>
+</div>
+@if(!Model.Any()){<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>No hay turnos definidos.</div>}
+<div class="row g-3">
+@foreach(var t in Model){
+  var duracion = (t.HoraFin - t.HoraInicio).TotalHours;
+  if(duracion < 0) duracion += 24;
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div style="width:40px;height:40px;border-radius:10px;background:#00308722;display:flex;align-items:center;justify-content:center;color:#003087"><i class="bi bi-clock"></i></div>
+          <h6 class="mb-0 fw-bold">@t.Nombre</h6>
+        </div>
+        <div class="d-flex align-items-center gap-3 mb-1">
+          <span style="font-size:.82rem"><i class="bi bi-box-arrow-in-right text-success me-1"></i>@t.HoraInicio.ToString(@"hh\:mm")</span>
+          <i class="bi bi-arrow-right text-muted"></i>
+          <span style="font-size:.82rem"><i class="bi bi-box-arrow-right text-danger me-1"></i>@t.HoraFin.ToString(@"hh\:mm")</span>
+        </div>
+        <p class="text-muted mb-0" style="font-size:.75rem">@duracion.ToString("F1") horas — @(string.IsNullOrEmpty(t.Descripcion)?"":t.Descripcion)</p>
+      </div>
+    </div>
+  </div>
+}
+</div>
+
+<div class="modal fade" id="modalTurno" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#003087;color:#fff"><h5 class="modal-title">Nuevo Turno</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Nombre *</label><input id="tNom" class="form-control form-control-sm" placeholder="Ej: Turno Mañana"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Hora Inicio *</label><input id="tHI" type="time" class="form-control form-control-sm" value="06:00"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Hora Fin *</label><input id="tHF" type="time" class="form-control form-control-sm" value="14:00"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Descripción</label><input id="tDesc" class="form-control form-control-sm"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#003087;color:#fff" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Guardar</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){const dto={nombre:document.getElementById('tNom').value,horaInicio:document.getElementById('tHI').value+':00',horaFin:document.getElementById('tHF').value+':00',descripcion:document.getElementById('tDesc').value||null};if(!dto.nombre){toast('El nombre es obligatorio',false);return;}fetch('/Produccion/AgregarTurno',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Turno registrado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+</script>}

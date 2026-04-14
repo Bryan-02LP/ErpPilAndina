@@ -1,0 +1,47 @@
+@model List<ErpPilAndinaWeb.Models.ModuloSistema>
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<!-- Saludo -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="mb-0 fw-bold" style="color:#003087">
+            Bienvenido, @ViewBag.Username
+        </h4>
+        <p class="text-muted mb-0" style="font-size:.88rem">
+            Sistema de Gestión Integral — PIL Andina
+        </p>
+    </div>
+    <div class="text-muted" style="font-size:.82rem">
+        <i class="bi bi-calendar3"></i>
+        @DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-BO"))
+    </div>
+</div>
+
+<!-- Tarjetas de módulos -->
+<div class="row g-3">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var modulo in Model)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <a class="module-card" href="@modulo.RutaUrl">
+                    <div class="icon-wrap">
+                        <i class="@modulo.Icono"></i>
+                    </div>
+                    <h6>@modulo.Nombre</h6>
+                    <p>@modulo.Descripcion</p>
+                </a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-info">
+                No hay módulos registrados. Ejecuta el script de dominios en SSMS.
+            </div>
+        </div>
+    }
+</div>

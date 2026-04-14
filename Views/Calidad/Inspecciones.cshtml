@@ -1,0 +1,52 @@
+@model List<ErpPilAndinaWeb.Controllers.InspeccionRow>
+@{ ViewData["Title"] = "Inspecciones de Calidad"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Calidad" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Calidad</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#198754"><i class="bi bi-clipboard-check me-2"></i>Inspecciones de Calidad</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#198754;color:#fff" data-bs-toggle="modal" data-bs-target="#modalInsp"><i class="bi bi-plus-circle me-1"></i>Registrar Inspección</button>
+</div>
+<div class="d-flex gap-2 mb-3">
+  @foreach(var r in new[]{"","Aprobado","Rechazado","Observado"}){
+    var activo = ViewBag.Resultado==r || (string.IsNullOrEmpty(ViewBag.Resultado as string) && r=="");
+    <a href="/Calidad/Inspecciones@(r!=""?"?resultado="+r:"")" class="btn btn-sm" style="@(activo?"background:#198754;color:#fff;border-color:#198754":"border:1px solid #ced4da;color:#6a7fa8")">@(r==""?"Todas":r)</a>
+  }
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>#</th><th>Código Muestra</th><th>Analista</th><th>Fecha</th><th>Resultado</th><th>Observaciones</th></tr></thead>
+    <tbody>
+    @foreach(var i in Model){
+      var color = i.Resultado=="Aprobado"?"success":i.Resultado=="Rechazado"?"danger":"warning";
+    <tr>
+      <td class="text-muted">@i.Id</td>
+      <td><code style="font-size:.75rem;color:#198754">@i.CodigoMuestra</code></td>
+      <td>@i.Analista</td>
+      <td class="text-muted" style="font-size:.78rem">@i.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+      <td><span class="badge bg-@color @(color=="warning"?"text-dark":"")" style="font-size:.71rem"><i class="bi bi-@(color=="success"?"check2":"x-circle") me-1"></i>@i.Resultado</span></td>
+      <td style="font-size:.78rem;color:#666;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@i.Observaciones</td>
+    </tr>
+    }
+    @if(!Model.Any()){<tr><td colspan="6" class="text-center text-muted py-4">No hay inspecciones registradas.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+
+<div class="modal fade" id="modalInsp" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#198754;color:#fff"><h5 class="modal-title">Registrar Inspección</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">ID Muestra *</label><input id="iMuestra" type="number" class="form-control form-control-sm" placeholder="ID de la muestra"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">ID Analista *</label><input id="iAnalista" type="number" class="form-control form-control-sm" placeholder="ID del empleado"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Resultado *</label>
+      <select id="iResultado" class="form-select form-select-sm"><option>Aprobado</option><option>Rechazado</option><option>Observado</option></select>
+    </div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Observaciones</label><textarea id="iObs" class="form-control form-control-sm" rows="3" placeholder="Descripción del resultado..."></textarea></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#198754;color:#fff" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Registrar</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){const dto={idMuestra:parseInt(document.getElementById('iMuestra').value),idAnalista:parseInt(document.getElementById('iAnalista').value),resultado:document.getElementById('iResultado').value,observaciones:document.getElementById('iObs').value||null};if(!dto.idMuestra||!dto.idAnalista){toast('Complete los campos obligatorios',false);return;}fetch('/Calidad/RegistrarInspeccion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Inspección registrada');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+</script>}

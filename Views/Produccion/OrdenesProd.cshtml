@@ -1,0 +1,68 @@
+@model List<ErpPilAndinaWeb.Controllers.OrdenProdRow>
+@{ ViewData["Title"] = "Órdenes de Producción"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Produccion" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Producción</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#003087"><i class="bi bi-file-earmark-ruled me-2"></i>Órdenes de Producción</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#003087;color:#fff" data-bs-toggle="modal" data-bs-target="#modalOP"><i class="bi bi-plus-circle me-1"></i>Nueva Orden</button>
+</div>
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  @foreach(var e in new[]{"","Planificada","En proceso","Pausada","Finalizada","Cancelada"}){
+    var activo = ViewBag.Estado==e || (string.IsNullOrEmpty(ViewBag.Estado as string) && e=="");
+    <a href="/Produccion/OrdenesProd@(e!=""?"?estado="+e:"")" class="btn btn-sm" style="@(activo?"background:#003087;color:#fff;border-color:#003087":"border:1px solid #ced4da;color:#6a7fa8")">@(e==""?"Todas":e)</a>
+  }
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>Nro. OP</th><th>Producto</th><th>Cant. Plan.</th><th>F. Inicio</th><th>F. Fin</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach(var o in Model){
+      var color = o.Estado=="En proceso"?"primary":o.Estado=="Finalizada"?"success":o.Estado=="Cancelada"?"secondary":o.Estado=="Pausada"?"warning":"info";
+    <tr>
+      <td><code style="font-size:.75rem;color:#003087">@o.Numero</code></td>
+      <td><strong>@o.Producto</strong></td>
+      <td>@o.CantidadPlan.ToString("N2")</td>
+      <td class="text-muted" style="font-size:.78rem">@o.FechaInicio.ToString("dd/MM/yyyy")</td>
+      <td class="text-muted" style="font-size:.78rem">@(o.FechaFin?.ToString("dd/MM/yyyy") ?? "—")</td>
+      <td><span class="badge bg-@color @(color=="warning"||color=="info"?"text-dark":"")" style="font-size:.71rem">@o.Estado</span></td>
+      <td class="d-flex gap-1">
+        @if(o.Estado=="Planificada"){<button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'En proceso')"><i class="bi bi-play"></i> Iniciar</button>}
+        @if(o.Estado=="En proceso"){
+          <button class="btn btn-sm btn-outline-warning py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'Pausada')"><i class="bi bi-pause"></i></button>
+          <button class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'Finalizada')"><i class="bi bi-check2"></i> Finalizar</button>
+        }
+        @if(o.Estado=="Pausada"){<button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem" onclick="cambiar(@o.Id,'En proceso')"><i class="bi bi-play"></i> Reanudar</button>}
+      </td>
+    </tr>
+    }
+    @if(!Model.Any()){<tr><td colspan="7" class="text-center text-muted py-4">No hay órdenes.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+
+<div class="modal fade" id="modalOP" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#003087;color:#fff"><h5 class="modal-title">Nueva Orden de Producción</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Producto *</label><input id="opProd" type="number" class="form-control form-control-sm" placeholder="ID del producto a fabricar"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Cantidad Planificada *</label><input id="opCant" type="number" step="0.01" class="form-control form-control-sm" value="100"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Fecha Inicio *</label><input id="opFI" type="date" class="form-control form-control-sm"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Fecha Fin Estimada</label><input id="opFF" type="date" class="form-control form-control-sm"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#003087;color:#fff" onclick="crear()"><i class="bi bi-check2 me-1"></i>Crear Orden</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function crear(){
+  const fi=document.getElementById('opFI').value, ff=document.getElementById('opFF').value;
+  const dto={idProducto:parseInt(document.getElementById('opProd').value),cantidad:parseFloat(document.getElementById('opCant').value),fechaInicio:fi||new Date().toISOString(),fechaFin:ff||null};
+  if(!dto.idProducto||!dto.cantidad){toast('Complete los campos obligatorios',false);return;}
+  fetch('/Produccion/CrearOrden',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Orden '+d.numero+' creada');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});
+}
+function cambiar(id,estado){
+  fetch('/Produccion/CambiarEstadoOrden',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,estado})})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Estado actualizado a '+estado);setTimeout(()=>location.reload(),900);}});
+}
+</script>}

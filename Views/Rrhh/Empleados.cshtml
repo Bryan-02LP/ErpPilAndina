@@ -1,0 +1,229 @@
+@model List<ErpPilAndinaWeb.Controllers.EmpleadoRow>
+@{ ViewData["Title"] = "Empleados"; }
+<style>
+.tbl th{font-size:.77rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}
+.tbl td{font-size:.83rem;vertical-align:middle;}
+.btn-act{width:30px;height:30px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:.15s;}
+.btn-act:hover{opacity:.8;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <a href="/Rrhh" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>RRHH</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#dc3545"><i class="bi bi-person-vcard me-2"></i>Empleados PIL Andina</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#dc3545;color:#fff" data-bs-toggle="modal" data-bs-target="#modalEmp">
+    <i class="bi bi-person-plus me-1"></i>Nuevo Empleado
+  </button>
+</div>
+
+<form method="get" class="mb-3 d-flex gap-2 flex-wrap">
+  <input name="buscar" value="@ViewBag.Buscar" class="form-control form-control-sm" style="max-width:280px" placeholder="Buscar nombre o CI...">
+  <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i> Buscar</button>
+  @if(!string.IsNullOrEmpty(ViewBag.Buscar as string)){
+    <a href="/Rrhh/Empleados" class="btn btn-sm btn-outline-danger">Limpiar</a>
+  }
+  <span class="ms-auto text-muted" style="font-size:.82rem;align-self:center">@Model.Count empleados</span>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>Nombre Completo</th><th>CI</th><th>Cargo</th>
+            <th>Departamento</th><th>Teléfono</th><th>Ingreso</th>
+            <th>Días Perm.</th><th>Estado</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach(var e in Model){
+          var activo = e.Estado == "Activo";
+          <tr>
+            <td class="text-muted">@e.IdEmpleado</td>
+            <td><strong>@e.Apellidos</strong>, @e.Nombres</td>
+            <td><code style="font-size:.75rem">@e.CI</code></td>
+            <td>@e.Cargo</td>
+            <td><span class="badge bg-light text-dark" style="font-size:.71rem">@e.Departamento</span></td>
+            <td class="text-muted" style="font-size:.78rem">@(string.IsNullOrEmpty(e.Telefono)?"-":e.Telefono)</td>
+            <td class="text-muted" style="font-size:.78rem">@e.FechaIngreso.ToString("dd/MM/yyyy")</td>
+            <td class="text-center">
+              @if(e.DiasPermisoAnio > 0){
+                <span class="badge bg-warning text-dark" style="font-size:.7rem" title="Días de permiso aprobados este año">@e.DiasPermisoAnio d</span>
+              } else {
+                <span class="text-muted" style="font-size:.78rem">—</span>
+              }
+            </td>
+            <td>
+              <span class="badge @(activo?"bg-success":"bg-secondary")" style="font-size:.71rem">@e.Estado</span>
+            </td>
+            <td class="text-nowrap">
+              @if(activo){
+                <button class="btn-act bg-primary bg-opacity-10 text-primary me-1"
+                  onclick="abrirEditar(@e.IdEmpleado,'@e.Nombres','@e.Apellidos','@e.CI','@e.Telefono','@e.Email')"
+                  title="Editar"><i class="bi bi-pencil"></i></button>
+                <button class="btn-act bg-danger bg-opacity-10 text-danger"
+                  onclick="eliminar(@e.IdEmpleado,'@e.Nombres @e.Apellidos')"
+                  title="Dar de baja"><i class="bi bi-person-dash"></i></button>
+              }
+            </td>
+          </tr>
+        }
+        @if(!Model.Any()){
+          <tr><td colspan="10" class="text-center text-muted py-4">No hay empleados registrados.</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuevo Empleado -->
+<div class="modal fade" id="modalEmp" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#dc3545;color:#fff">
+        <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Nuevo Empleado</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Nombres *</label><input id="eNombres" class="form-control form-control-sm" placeholder="Ej: Juan Carlos"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Apellidos *</label><input id="eApellidos" class="form-control form-control-sm" placeholder="Ej: García López"></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:.82rem">CI *</label><input id="eCI" class="form-control form-control-sm" placeholder="Ej: 12345678"></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:.82rem">Género</label>
+            <select id="eGenero" class="form-select form-select-sm"><option>Masculino</option><option>Femenino</option></select></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:.82rem">Fecha Nacimiento</label><input id="eFechaNac" type="date" class="form-control form-control-sm"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Cargo *</label>
+            <select id="eIdCargo" class="form-select form-select-sm">
+              @foreach(var c in (ViewBag.Cargos as List<(int Id, string Nombre, decimal SalMin)> ?? new())){
+                <option value="@c.Id">@c.Nombre (Bs. @c.SalMin.ToString("N0"))</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Departamento *</label>
+            <select id="eIdDepto" class="form-select form-select-sm">
+              @foreach(var d in (ViewBag.Departamentos as List<(int Id, string Nombre)> ?? new())){
+                <option value="@d.Id">@d.Nombre</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Teléfono</label><input id="eTelefono" class="form-control form-control-sm" placeholder="Ej: 79123456"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" style="font-size:.82rem">Email</label><input id="eEmail" type="email" class="form-control form-control-sm" placeholder="correo@pilbol.com"></div>
+          <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Dirección</label><input id="eDireccion" class="form-control form-control-sm" placeholder="Ej: Av. Arce 1234, La Paz"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm" style="background:#dc3545;color:#fff" onclick="guardarEmpleado()"><i class="bi bi-check2 me-1"></i>Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Empleado -->
+<div class="modal fade" id="modalEdit" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#0d6efd;color:#fff">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Editar Empleado</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Nombres</label><input id="editNombres" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Apellidos</label><input id="editApellidos" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">CI</label><input id="editCI" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Género</label>
+            <select id="editGenero" class="form-select form-select-sm"><option>Masculino</option><option>Femenino</option></select></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Teléfono</label><input id="editTel" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Email</label><input id="editEmail" type="email" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Cargo</label>
+            <select id="editCargo" class="form-select form-select-sm">
+              @foreach(var c in (ViewBag.Cargos as List<(int Id, string Nombre, decimal SalMin)> ?? new())){
+                <option value="@c.Id">@c.Nombre</option>
+              }
+            </select>
+          </div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Departamento</label>
+            <select id="editDepto" class="form-select form-select-sm">
+              @foreach(var d in (ViewBag.Departamentos as List<(int Id, string Nombre)> ?? new())){
+                <option value="@d.Id">@d.Nombre</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary" onclick="guardarEdicion()"><i class="bi bi-check2 me-1"></i>Actualizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+
+@section Scripts {
+<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3500);}
+
+function guardarEmpleado(){
+  const dto={
+    cI:document.getElementById('eCI').value.trim(),
+    nombres:document.getElementById('eNombres').value.trim(),
+    apellidos:document.getElementById('eApellidos').value.trim(),
+    genero:document.getElementById('eGenero').value,
+    fechaNac:document.getElementById('eFechaNac').value||'2000-01-01',
+    direccion:document.getElementById('eDireccion').value.trim()||'Sin dirección',
+    telefono:document.getElementById('eTelefono').value.trim()||null,
+    email:document.getElementById('eEmail').value.trim()||null,
+    idCargo:parseInt(document.getElementById('eIdCargo').value),
+    idDepartamento:parseInt(document.getElementById('eIdDepto').value)
+  };
+  if(!dto.nombres||!dto.apellidos||!dto.cI){toast('Complete los campos obligatorios (*).',false);return;}
+  fetch('/Rrhh/AgregarEmpleado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast('Empleado registrado correctamente.');bootstrap.Modal.getInstance(document.getElementById('modalEmp')).hide();setTimeout(()=>location.reload(),1200);}
+    else toast(d.msg||'Error al guardar.',false);
+  }).catch(()=>toast('Error de conexión.',false));
+}
+
+function abrirEditar(id,nombres,apellidos,ci,tel,email){
+  document.getElementById('editId').value=id;
+  document.getElementById('editNombres').value=nombres;
+  document.getElementById('editApellidos').value=apellidos;
+  document.getElementById('editCI').value=ci;
+  document.getElementById('editTel').value=tel||'';
+  document.getElementById('editEmail').value=email||'';
+  new bootstrap.Modal(document.getElementById('modalEdit')).show();
+}
+
+function guardarEdicion(){
+  const dto={
+    idEmpleado:parseInt(document.getElementById('editId').value),
+    nombres:document.getElementById('editNombres').value.trim(),
+    apellidos:document.getElementById('editApellidos').value.trim(),
+    cI:document.getElementById('editCI').value.trim(),
+    genero:document.getElementById('editGenero').value,
+    telefono:document.getElementById('editTel').value.trim()||null,
+    email:document.getElementById('editEmail').value.trim()||null,
+    idCargo:parseInt(document.getElementById('editCargo').value),
+    idDepartamento:parseInt(document.getElementById('editDepto').value)
+  };
+  fetch('/Rrhh/EditarEmpleado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{
+    if(d.ok){toast('Empleado actualizado.');bootstrap.Modal.getInstance(document.getElementById('modalEdit')).hide();setTimeout(()=>location.reload(),1200);}
+    else toast(d.msg||'Error.',false);
+  });
+}
+
+function eliminar(id,nombre){
+  if(!confirm('¿Dar de baja a '+nombre+'?\nEsta acción lo marcará como Inactivo.'))return;
+  fetch('/Rrhh/EliminarEmpleado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Empleado dado de baja.');setTimeout(()=>location.reload(),1200);}});
+}
+</script>
+}

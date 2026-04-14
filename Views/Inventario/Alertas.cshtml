@@ -1,0 +1,38 @@
+@model List<ErpPilAndinaWeb.Controllers.AlertaInvRow>
+@{ ViewData["Title"] = "Alertas de Stock"; }
+<div class="d-flex align-items-center mb-3">
+  <div><a href="/Inventario" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Inventario</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#0d6efd"><i class="bi bi-bell me-2"></i>Alertas de Stock</h5>
+  </div>
+</div>
+@if(!Model.Any()){<div class="alert alert-success"><i class="bi bi-check2-circle me-2"></i>No hay alertas de stock activas. ¡Todo en orden!</div>}
+else {
+  <div class="alert alert-warning" style="font-size:.85rem"><i class="bi bi-exclamation-triangle me-2"></i><strong>@Model.Count(a=>!a.Atendida)</strong> alertas pendientes de atender.</div>
+  <div class="row g-3">
+  @foreach(var a in Model){
+    var pct = a.StockMinimo>0 ? (double)a.StockActual/(double)a.StockMinimo*100 : 100;
+    var color = a.Atendida?"secondary":pct<50?"danger":pct<100?"warning":"info";
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm @(a.Atendida?"opacity-50":"")">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <div>
+            <code style="font-size:.75rem;color:#888">@a.Codigo</code>
+            <h6 class="mb-0 fw-bold">@a.Producto</h6>
+          </div>
+          <span class="badge bg-@color" style="font-size:.72rem">@a.Tipo</span>
+        </div>
+        <div class="progress mb-2" style="height:6px;border-radius:10px">
+          <div class="progress-bar bg-@color" style="width:@Math.Min(pct,100).ToString("F0")%"></div>
+        </div>
+        <div class="d-flex justify-content-between" style="font-size:.78rem;color:#888">
+          <span>Actual: <strong style="color:#333">@a.StockActual.ToString("N2")</strong></span>
+          <span>Mínimo: @a.StockMinimo.ToString("N2")</span>
+        </div>
+        <div class="mt-1" style="font-size:.72rem;color:#999">@a.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+      </div>
+    </div>
+  </div>
+  }
+  </div>
+}

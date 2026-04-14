@@ -1,0 +1,72 @@
+@model ErpPilAndinaWeb.Controllers.RastreoViewModel
+@{ ViewData["Title"] = "Rastreo de Lote"; }
+<div class="d-flex align-items-center mb-3">
+  <div><a href="/Trazabilidad" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Trazabilidad</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#20c997"><i class="bi bi-search me-2"></i>Rastreo de Lote</h5>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="d-flex gap-2">
+      <input name="codigo" value="@ViewBag.Codigo" class="form-control" placeholder="Ingrese el código del lote (Ej: LOT-20260410-1234)" style="max-width:400px">
+      <button class="btn" style="background:#20c997;color:#000"><i class="bi bi-search me-1"></i>Rastrear</button>
+    </form>
+  </div>
+</div>
+
+@if(!string.IsNullOrEmpty(ViewBag.Codigo as string)) {
+  @if(Model.Encontrado) {
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+    var diasVenc = Model.FechaVenc.DayNumber - hoy.DayNumber;
+    var vencColor = diasVenc < 0 ? "danger" : diasVenc < 30 ? "warning" : "success";
+  <div class="row g-3">
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header" style="background:#20c997;color:#000;border-radius:12px 12px 0 0">
+          <h6 class="mb-0 fw-bold"><i class="bi bi-tags me-2"></i>@Model.CodigoLote</h6>
+        </div>
+        <div class="card-body">
+          <table class="table table-borderless mb-0" style="font-size:.85rem">
+            <tr><td class="text-muted fw-semibold" style="width:45%">Producto</td><td><strong>@Model.Producto</strong></td></tr>
+            <tr><td class="text-muted fw-semibold">Producción</td><td>@Model.FechaProduccion.ToString("dd/MM/yyyy HH:mm")</td></tr>
+            <tr><td class="text-muted fw-semibold">Vencimiento</td><td><span class="badge bg-@vencColor @(vencColor=="warning"?"text-dark":"")">@Model.FechaVenc.ToString("dd/MM/yyyy")</span></td></tr>
+            <tr><td class="text-muted fw-semibold">Cantidad</td><td><strong>@Model.Cantidad.ToString("N2")</strong> unidades</td></tr>
+            <tr><td class="text-muted fw-semibold">Estado</td><td><span class="badge @(Model.Estado=="Activo"?"bg-success":Model.Estado=="Retirado"?"bg-danger":"bg-warning text-dark")">@Model.Estado</span></td></tr>
+            <tr><td class="text-muted fw-semibold">Despachos</td><td><strong>@Model.TotalDespachos</strong></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-light"><h6 class="mb-0 fw-bold text-muted"><i class="bi bi-diagram-3 me-2"></i>Línea de Tiempo del Lote</h6></div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="d-flex gap-3 mb-3">
+              <div style="width:36px;height:36px;border-radius:50%;background:#20c997;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="bi bi-gear text-white" style="font-size:.9rem"></i></div>
+              <div><strong style="font-size:.85rem">Producción</strong><p class="text-muted mb-0" style="font-size:.78rem">@Model.FechaProduccion.ToString("dd/MM/yyyy HH:mm") — Lote fabricado: @Model.CodigoLote</p></div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <div style="width:36px;height:36px;border-radius:50%;background:#0d6efd;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="bi bi-box text-white" style="font-size:.9rem"></i></div>
+              <div><strong style="font-size:.85rem">Inventario</strong><p class="text-muted mb-0" style="font-size:.78rem">Lote ingresado al almacén — @Model.Cantidad.ToString("N2") unidades disponibles</p></div>
+            </div>
+            @if(Model.TotalDespachos > 0){
+            <div class="d-flex gap-3 mb-3">
+              <div style="width:36px;height:36px;border-radius:50%;background:#198754;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="bi bi-truck text-white" style="font-size:.9rem"></i></div>
+              <div><strong style="font-size:.85rem">Despachos</strong><p class="text-muted mb-0" style="font-size:.78rem">@Model.TotalDespachos despacho(s) registrados para este lote</p></div>
+            </div>
+            }
+            <div class="d-flex gap-3">
+              <div style="width:36px;height:36px;border-radius:50%;background:#@(vencColor=="success"?"198754":vencColor=="warning"?"fd7e14":"dc3545");display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="bi bi-calendar-x text-white" style="font-size:.9rem"></i></div>
+              <div><strong style="font-size:.85rem">Vencimiento</strong><p class="text-muted mb-0" style="font-size:.78rem">@Model.FechaVenc.ToString("dd/MM/yyyy") — @(diasVenc >= 0 ? "Faltan "+diasVenc+" días" : "Vencido hace "+Math.Abs(diasVenc)+" días")</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  } else {
+  <div class="alert alert-warning"><i class="bi bi-exclamation-circle me-2"></i>No se encontró ningún lote con el código <strong>@ViewBag.Codigo</strong>. Verifique el código e intente nuevamente.</div>
+  }
+}

@@ -1,0 +1,61 @@
+@model List<ErpPilAndinaWeb.Controllers.PlanMantRow>
+@{ ViewData["Title"] = "Mantenimiento Preventivo"; }
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Mantenimiento" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Mantenimiento</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#fd7e14"><i class="bi bi-calendar2-check me-2"></i>Mantenimiento Preventivo</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#fd7e14;color:#fff" data-bs-toggle="modal" data-bs-target="#modalPlan"><i class="bi bi-plus-circle me-1"></i>Nuevo Plan</button>
+</div>
+
+@{ var proximos = Model.Where(p=>p.Activo && p.ProximoMant <= DateOnly.FromDateTime(DateTime.Today.AddDays(7))).Count(); }
+@if(proximos > 0){
+<div class="alert alert-warning" style="font-size:.84rem"><i class="bi bi-alarm me-2"></i><strong>@proximos</strong> mantenimiento(s) vencen en los próximos 7 días.</div>
+}
+
+<div class="row g-3">
+@foreach(var p in Model.OrderBy(x=>x.ProximoMant)){
+  bool urgente = p.Activo && p.ProximoMant <= DateOnly.FromDateTime(DateTime.Today.AddDays(7));
+  bool vencido = p.Activo && p.ProximoMant < DateOnly.FromDateTime(DateTime.Today);
+  var borderColor = vencido?"#dc3545":urgente?"#fd7e14":"#e0e6ef";
+  <div class="col-md-6 col-xl-4">
+    <div class="card border-0 shadow-sm h-100" style="border-left:4px solid @borderColor!important">
+      <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <h6 class="fw-bold mb-0">@p.Maquina</h6>
+          @if(!p.Activo){<span class="badge bg-secondary" style="font-size:.71rem">Inactivo</span>}
+          else if(vencido){<span class="badge bg-danger" style="font-size:.71rem">VENCIDO</span>}
+          else if(urgente){<span class="badge bg-warning text-dark" style="font-size:.71rem">PRÓXIMO</span>}
+          else{<span class="badge bg-success" style="font-size:.71rem">Al día</span>}
+        </div>
+        <p class="text-muted mb-2" style="font-size:.78rem">@p.Descripcion</p>
+        <div class="row g-1" style="font-size:.78rem">
+          <div class="col-6"><i class="bi bi-arrow-repeat text-primary me-1"></i>Cada @p.FrecuenciaDias días</div>
+          <div class="col-6"><i class="bi bi-clock-history text-muted me-1"></i>Últ: @(p.UltimoMant?.ToString("dd/MM/yy") ?? "Nunca")</div>
+          <div class="col-12 mt-1"><i class="bi bi-calendar-event @(vencido?"text-danger":urgente?"text-warning":"text-success") me-1"></i>Próximo: <strong @(vencido?"style=color:#dc3545":urgente?"style=color:#fd7e14":"")>@p.ProximoMant.ToString("dd/MM/yyyy")</strong></div>
+        </div>
+        @if(p.Activo){
+        <button class="btn btn-sm w-100 mt-3" style="background:#fd7e14;color:#fff;font-size:.78rem" onclick="ejecutar(@p.Id)"><i class="bi bi-check2-circle me-1"></i>Marcar como Ejecutado</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+@if(!Model.Any()){<div class="col-12"><div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>No hay planes de mantenimiento preventivo.</div></div>}
+</div>
+
+<div class="modal fade" id="modalPlan" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#fd7e14;color:#fff"><h5 class="modal-title">Nuevo Plan de Mantenimiento</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Equipo / Maquinaria *</label><input id="plMaq" type="number" class="form-control form-control-sm"></div>
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Descripción del mantenimiento *</label><textarea id="plDesc" class="form-control form-control-sm" rows="2" placeholder="Ej: Cambio de aceite y filtros..."></textarea></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Frecuencia (días) *</label><input id="plFreq" type="number" class="form-control form-control-sm" value="30"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Próxima ejecución *</label><input id="plProx" type="date" class="form-control form-control-sm"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#fd7e14;color:#fff" onclick="agregar()"><i class="bi bi-check2 me-1"></i>Guardar Plan</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function agregar(){const dto={idMaquinaria:parseInt(document.getElementById('plMaq').value),descripcion:document.getElementById('plDesc').value,frecuenciaDias:parseInt(document.getElementById('plFreq').value),proximoMant:document.getElementById('plProx').value};if(!dto.idMaquinaria||!dto.descripcion||!dto.proximoMant){toast('Complete los campos obligatorios',false);return;}fetch('/Mantenimiento/AgregarPlan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Plan registrado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});}
+function ejecutar(id){if(!confirm('¿Marcar este mantenimiento como ejecutado? Se calculará la próxima fecha automáticamente.'))return;fetch('/Mantenimiento/EjecutarPlan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(d=>{if(d.ok){toast('Mantenimiento registrado. Próxima fecha actualizada.');setTimeout(()=>location.reload(),1000);}});}
+</script>}

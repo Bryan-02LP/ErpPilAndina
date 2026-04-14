@@ -1,0 +1,77 @@
+@model List<ErpPilAndinaWeb.Controllers.MovimientoRow>
+@{ ViewData["Title"] = "Movimientos de Inventario"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Inventario" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Inventario</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#0d6efd"><i class="bi bi-arrow-left-right me-2"></i>Movimientos de Stock</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#0d6efd;color:#fff" data-bs-toggle="modal" data-bs-target="#modalMov"><i class="bi bi-plus-circle me-1"></i>Registrar Movimiento</button>
+</div>
+<div class="d-flex gap-2 mb-3">
+  @foreach(var t in new[]{"","Entrada","Salida","Ajuste"}){
+  <a href="/Inventario/Movimientos@(t!=""?"?tipo="+t:"")" class="btn btn-sm @(ViewBag.Tipo==t||string.IsNullOrEmpty(ViewBag.Tipo as string)&&t==""?"btn-primary":"btn-outline-secondary")" style="@(ViewBag.Tipo==t||string.IsNullOrEmpty(ViewBag.Tipo as string)&&t==""?"background:#0d6efd;color:#fff;border-color:#0d6efd":"")">@(t==""?"Todos":t)</a>
+  }
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table tbl mb-0">
+        <thead class="table-light"><tr><th>#</th><th>Producto</th><th>Tipo</th><th class="text-end">Cantidad</th><th>Unidad</th><th>Almacén</th><th>Referencia</th><th>Fecha</th></tr></thead>
+        <tbody>
+        @foreach(var m in Model){
+          var color = m.Tipo=="Entrada"?"success":m.Tipo=="Salida"?"danger":"secondary";
+        <tr>
+          <td class="text-muted">@m.Id</td>
+          <td><strong>@m.Producto</strong></td>
+          <td><span class="badge bg-@color bg-opacity-10 text-@color" style="font-size:.72rem">@m.Tipo</span></td>
+          <td class="text-end fw-semibold">@m.Cantidad.ToString("N2")</td>
+          <td>@m.Unidad</td>
+          <td class="text-muted" style="font-size:.78rem">@m.Almacen</td>
+          <td><code style="font-size:.72rem;color:#888">@m.Referencia</code></td>
+          <td class="text-muted" style="font-size:.78rem">@m.Fecha.ToString("dd/MM/yyyy")</td>
+        </tr>
+        }
+        @if(!Model.Any()){<tr><td colspan="8" class="text-center text-muted py-4">No hay movimientos.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modalMov" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#0d6efd;color:#fff">
+        <h5 class="modal-title">Registrar Movimiento</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">ID Producto *</label><input id="mProd" type="number" class="form-control form-control-sm" placeholder="Nro de producto"></div>
+          <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Tipo *</label>
+            <select id="mTipo" class="form-select form-select-sm"><option>Entrada</option><option>Salida</option><option>Ajuste</option></select>
+          </div>
+          <div class="col-3"><label class="form-label fw-semibold" style="font-size:.82rem">Cantidad *</label><input id="mCant" type="number" step="0.01" class="form-control form-control-sm" value="1"></div>
+          <div class="col-3"><label class="form-label fw-semibold" style="font-size:.82rem">Unidad</label><input id="mUnid" class="form-control form-control-sm" placeholder="kg"></div>
+          <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Referencia</label><input id="mRef" class="form-control form-control-sm" placeholder="OC-001, OP-002..."></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm" style="background:#0d6efd;color:#fff" onclick="guardar()"><i class="bi bi-check2 me-1"></i>Registrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function guardar(){
+  const dto={idProducto:parseInt(document.getElementById('mProd').value),tipo:document.getElementById('mTipo').value,
+    cantidad:parseFloat(document.getElementById('mCant').value),unidad:document.getElementById('mUnid').value||'uni',
+    referencia:document.getElementById('mRef').value||null,idAlmacen:null};
+  if(!dto.idProducto||!dto.cantidad){toast('Complete los campos',false);return;}
+  fetch('/Inventario/RegistrarMovimiento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)})
+  .then(r=>r.json()).then(d=>{if(d.ok){toast('Movimiento registrado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});
+}
+</script>}

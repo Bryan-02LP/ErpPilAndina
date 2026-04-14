@@ -1,0 +1,18 @@
+@model ErpPilAndinaWeb.Controllers.TrazDashViewModel
+@{ ViewData["Title"] = "Trazabilidad"; }
+<style>.stat-card{border:none;border-radius:14px;padding:1.3rem 1.5rem;display:flex;align-items:center;gap:1rem;box-shadow:0 2px 10px rgba(0,0,0,.07);}.stat-icon{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}.stat-val{font-size:1.8rem;font-weight:700;line-height:1;}.stat-lbl{font-size:.73rem;color:#888;}.action-card{background:#fff;border-radius:14px;border:1px solid #e0e6ef;padding:1.5rem;text-decoration:none;color:#3a4a6b;display:block;transition:all .18s;}.action-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.1);border-color:#20c997;color:#198754;}.action-card .ac-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem;}</style>
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div><p class="text-muted mb-0" style="font-size:.84rem"><i class="bi bi-truck me-1"></i>Trazabilidad</p><h4 class="mb-0 fw-bold" style="color:#20c997">Trazabilidad PIL Andina</h4></div>
+  <span class="badge" style="background:#20c997;font-size:.8rem;padding:.4rem .9rem;"><i class="bi bi-person-badge me-1"></i>@ViewBag.Username</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#edfaf5,#fff)"><div class="stat-icon" style="background:#20c997"><i class="bi bi-tags-fill text-white"></i></div><div><div class="stat-val" style="color:#20c997">@Model.LotesActivos</div><div class="stat-lbl">Lotes activos</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#e8f0fe,#fff)"><div class="stat-icon" style="background:#0d6efd"><i class="bi bi-send-fill text-white"></i></div><div><div class="stat-val" style="color:#0d6efd">@Model.DespachosHoy</div><div class="stat-lbl">Despachos hoy</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#fff0f0,#fff)"><div class="stat-icon" style="background:#dc3545"><i class="bi bi-arrow-return-left text-white"></i></div><div><div class="stat-val" style="color:#dc3545">@Model.RetirosActivos</div><div class="stat-lbl">Retiros activos</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#edfaf3,#fff)"><div class="stat-icon" style="background:#198754"><i class="bi bi-truck text-white"></i></div><div><div class="stat-val" style="color:#198754">@Model.VehiculosDisponibles</div><div class="stat-lbl">Vehículos activos</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><a href="/Trazabilidad/Lotes" class="action-card"><div class="ac-icon" style="background:#20c99722;color:#20c997"><i class="bi bi-tags"></i></div><h6 class="fw-semibold mb-1">Lotes de Producción</h6><p class="text-muted mb-0" style="font-size:.78rem">Registrar y monitorear lotes fabricados</p></a></div>
+  <div class="col-md-4"><a href="/Trazabilidad/Rastreo" class="action-card"><div class="ac-icon" style="background:#20c99722;color:#20c997"><i class="bi bi-search"></i></div><h6 class="fw-semibold mb-1">Rastreo de Lote</h6><p class="text-muted mb-0" style="font-size:.78rem">Consultar el historial completo de un lote</p></a></div>
+  <div class="col-md-4"><a href="/Trazabilidad/Despachos" class="action-card"><div class="ac-icon" style="background:#20c99722;color:#20c997"><i class="bi bi-send"></i></div><h6 class="fw-semibold mb-1">Despachos</h6><p class="text-muted mb-0" style="font-size:.78rem">Control de envíos y distribución de productos</p></a></div>
+</div>

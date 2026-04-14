@@ -1,0 +1,74 @@
+@model List<ErpPilAndinaWeb.Controllers.AsientoRow>
+@{ ViewData["Title"] = "Asientos Contables"; }
+<style>.tbl th{font-size:.78rem;font-weight:600;color:#6a7fa8;text-transform:uppercase;}.tbl td{font-size:.83rem;vertical-align:middle;}</style>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div><a href="/Contabilidad" class="text-muted text-decoration-none" style="font-size:.83rem"><i class="bi bi-arrow-left me-1"></i>Contabilidad</a>
+    <h5 class="mb-0 fw-bold mt-1" style="color:#495057"><i class="bi bi-journal-text me-2"></i>Asientos Contables</h5>
+  </div>
+  <button class="btn btn-sm" style="background:#6c757d;color:#fff" data-bs-toggle="modal" data-bs-target="#modalAsiento"><i class="bi bi-plus-circle me-1"></i>Nuevo Asiento</button>
+</div>
+<form method="get" class="mb-3 d-flex gap-2 align-items-center">
+  <label class="form-label mb-0 fw-semibold" style="font-size:.83rem">Período:</label>
+  <input name="mes" type="month" value="@ViewBag.Mes" class="form-control form-control-sm" style="max-width:180px">
+  <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+</form>
+@{
+  var debe = Model.Sum(a=>a.TotalDebe); var haber = Model.Sum(a=>a.TotalHaber);
+  bool cuadra = Math.Abs(debe - haber) < 0.01m;
+}
+@if(Model.Any()){
+<div class="alert @(cuadra?"alert-success":"alert-warning")" style="font-size:.84rem">
+  <i class="bi bi-@(cuadra?"check2-circle":"exclamation-triangle") me-2"></i>
+  Debe: <strong>Bs. @debe.ToString("N2")</strong> | Haber: <strong>Bs. @haber.ToString("N2")</strong>
+  @if(!cuadra){<span class="ms-2 text-danger">⚠ Partida doble no cuadra</span>}else{<span class="ms-2 text-success">✓ Partida doble cuadrada</span>}
+</div>
+}
+<div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+  <table class="table tbl mb-0">
+    <thead class="table-light"><tr><th>Nro.</th><th>Fecha</th><th>Descripción</th><th class="text-end">Debe</th><th class="text-end">Haber</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach(var a in Model){
+      var color = a.Estado=="Aprobado"?"success":a.Estado=="Anulado"?"secondary":"warning";
+    <tr>
+      <td><code style="font-size:.75rem;color:#495057">@a.Numero</code></td>
+      <td class="text-muted" style="font-size:.78rem">@a.Fecha.ToString("dd/MM/yyyy")</td>
+      <td>@a.Descripcion</td>
+      <td class="text-end">Bs. @a.TotalDebe.ToString("N2")</td>
+      <td class="text-end">Bs. @a.TotalHaber.ToString("N2")</td>
+      <td><span class="badge bg-@color @(color=="warning"?"text-dark":"")" style="font-size:.71rem">@a.Estado</span></td>
+      <td>
+        @if(a.Estado=="Borrador"){
+          <button class="btn btn-sm btn-outline-success py-0 px-2 me-1" style="font-size:.75rem" onclick="aprobar(@a.Id)"><i class="bi bi-check2"></i> Aprobar</button>
+          <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.75rem" onclick="anular(@a.Id)"><i class="bi bi-x"></i> Anular</button>
+        }
+      </td>
+    </tr>
+    }
+    @if(!Model.Any()){<tr><td colspan="7" class="text-center text-muted py-4">Sin asientos para este período.</td></tr>}
+    </tbody>
+  </table>
+</div></div></div>
+
+<div class="modal fade" id="modalAsiento" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header" style="background:#6c757d;color:#fff"><h5 class="modal-title">Nuevo Asiento Contable</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-2">
+    <div class="col-12"><label class="form-label fw-semibold" style="font-size:.82rem">Descripción *</label><input id="aDesc" class="form-control form-control-sm" placeholder="Concepto del asiento"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Total Debe (Bs.) *</label><input id="aDebe" type="number" step="0.01" class="form-control form-control-sm" value="0" oninput="sincronizar()"></div>
+    <div class="col-6"><label class="form-label fw-semibold" style="font-size:.82rem">Total Haber (Bs.) *</label><input id="aHaber" type="number" step="0.01" class="form-control form-control-sm" value="0"></div>
+    <div class="col-12"><div id="aBalance" class="alert py-1 px-2 mb-0" style="font-size:.78rem;display:none"></div></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-sm" style="background:#6c757d;color:#fff" onclick="crear()"><i class="bi bi-check2 me-1"></i>Crear Borrador</button></div>
+</div></div></div>
+<div id="toast" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:none" class="alert shadow"></div>
+@section Scripts {<script>
+function toast(msg,ok=true){const t=document.getElementById('toast');t.className='alert shadow '+(ok?'alert-success':'alert-danger');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function sincronizar(){document.getElementById('aHaber').value=document.getElementById('aDebe').value;}
+function crear(){
+  const dto={descripcion:document.getElementById('aDesc').value,totalDebe:parseFloat(document.getElementById('aDebe').value),totalHaber:parseFloat(document.getElementById('aHaber').value)};
+  if(!dto.descripcion){toast('Ingrese la descripción',false);return;}
+  if(Math.abs(dto.totalDebe-dto.totalHaber)>0.01){toast('Debe y Haber no cuadran (partida doble)',false);return;}
+  fetch('/Contabilidad/CrearAsiento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dto)}).then(r=>r.json()).then(d=>{if(d.ok){toast('Asiento '+d.numero+' creado');setTimeout(()=>location.reload(),1000);}else toast(d.msg||'Error',false);});
+}
+function aprobar(id){if(!confirm('¿Aprobar este asiento?'))return;fetch('/Contabilidad/AprobarAsiento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(d=>{if(d.ok){toast('Asiento aprobado');setTimeout(()=>location.reload(),900);}});}
+function anular(id){if(!confirm('¿Anular este asiento?'))return;fetch('/Contabilidad/AnularAsiento',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(d=>{if(d.ok){toast('Asiento anulado');setTimeout(()=>location.reload(),900);}else toast(d.msg||'No se puede anular',false);});}
+</script>}

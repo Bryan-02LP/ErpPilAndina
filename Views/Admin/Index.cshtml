@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+<style>
+.stat-card{border:none;border-radius:14px;padding:1.4rem 1.6rem;display:flex;align-items:center;gap:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.07);}
+.stat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+.stat-val{font-size:2rem;font-weight:700;line-height:1;color:#003087;}
+.stat-lbl{font-size:.75rem;color:#888;margin-top:3px;}
+.mod-tile{background:#fff;border-radius:12px;border:1px solid #e0e6ef;padding:1.2rem;display:flex;align-items:center;gap:1rem;text-decoration:none;color:#3a4a6b;transition:all .18s;}
+.mod-tile:hover{border-color:#003087;box-shadow:0 4px 16px rgba(0,48,135,.1);color:#003087;transform:translateY(-2px);}
+.mod-tile .ico{width:44px;height:44px;border-radius:10px;background:#eef2fb;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#003087;flex-shrink:0;}
+.mod-tile h6{margin:0;font-weight:600;font-size:.9rem;}
+.mod-tile small{color:#8a9ab5;font-size:.75rem;}
+.sec{font-weight:700;color:#003087;font-size:1rem;margin-bottom:1rem;padding-bottom:.4rem;border-bottom:2px solid #eef2fb;}
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0 fw-bold" style="color:#003087">Dashboard Administrador</h4>
+    <p class="text-muted mb-0" style="font-size:.85rem">Control total del sistema ERP — PIL Andina S.A.</p>
+  </div>
+  <span class="badge" style="background:#003087;font-size:.8rem;padding:.5rem 1rem;">
+    <i class="bi bi-shield-fill-check me-1"></i>Admin
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#eef2fb,#fff)">
+      <div class="stat-icon" style="background:#003087"><i class="bi bi-people-fill text-white"></i></div>
+      <div><div class="stat-val">@ViewBag.TotalUsuarios</div><div class="stat-lbl">Usuarios totales</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#edfaf3,#fff)">
+      <div class="stat-icon" style="background:#198754"><i class="bi bi-person-check-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#198754">@ViewBag.UsuariosActivos</div><div class="stat-lbl">Usuarios activos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#fff8ee,#fff)">
+      <div class="stat-icon" style="background:#fd7e14"><i class="bi bi-grid-3x3-gap-fill text-white"></i></div>
+      <div><div class="stat-val" style="color:#fd7e14">10</div><div class="stat-lbl">Módulos activos</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#fff0f0,#fff)">
+      <div class="stat-icon" style="background:#C8102E"><i class="bi bi-activity text-white"></i></div>
+      <div><div class="stat-val" style="color:#C8102E">ERP</div><div class="stat-lbl">Sistema en línea</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec"><i class="bi bi-lightning-charge me-2"></i>Accesos Rápidos</div>
+<div class="row g-2 mb-4">
+  <div class="col-6 col-md-4 col-xl-3">
+    <a href="/Panel/Actividad" class="mod-tile">
+      <div class="ico"><i class="bi bi-activity"></i></div>
+      <div><h6>Panel Actividad</h6><small>Log de accesos y alertas</small></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-xl-3">
+    <a href="/Admin/Usuarios" class="mod-tile">
+      <div class="ico"><i class="bi bi-people-fill"></i></div>
+      <div><h6>Gestión Usuarios</h6><small>Correos y estados</small></div>
+    </a>
+  </div>
+</div>
+
+<div class="sec"><i class="bi bi-grid me-2"></i>Todos los Módulos</div>
+<div class="row g-2">
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Seguridad/Panel" class="mod-tile"><div class="ico"><i class="bi bi-shield-lock"></i></div><div><h6>Seguridad</h6><small>Monitoreo de accesos</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Produccion" class="mod-tile"><div class="ico"><i class="bi bi-gear-wide-connected"></i></div><div><h6>Producción</h6><small>Líneas y órdenes</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Contabilidad" class="mod-tile"><div class="ico"><i class="bi bi-calculator"></i></div><div><h6>Contabilidad</h6><small>Asientos y cuentas</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Calidad" class="mod-tile"><div class="ico"><i class="bi bi-check2-circle"></i></div><div><h6>Calidad</h6><small>Inspecciones y KPIs</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Inventario" class="mod-tile"><div class="ico"><i class="bi bi-box-seam"></i></div><div><h6>Inventario</h6><small>Stock y movimientos</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Compras" class="mod-tile"><div class="ico"><i class="bi bi-cart3"></i></div><div><h6>Compras</h6><small>Órdenes y proveedores</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Rrhh" class="mod-tile"><div class="ico"><i class="bi bi-people"></i></div><div><h6>RRHH</h6><small>Personal y planilla</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Mantenimiento" class="mod-tile"><div class="ico"><i class="bi bi-tools"></i></div><div><h6>Mantenimiento</h6><small>Equipos y órdenes</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Trazabilidad" class="mod-tile"><div class="ico"><i class="bi bi-truck"></i></div><div><h6>Trazabilidad</h6><small>Lotes y despachos</small></div></a></div>
+  <div class="col-6 col-md-4 col-xl-3"><a href="/Ventas" class="mod-tile"><div class="ico"><i class="bi bi-graph-up-arrow"></i></div><div><h6>Ventas</h6><small>Pedidos y facturas</small></div></a></div>
+</div>
