@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ErpPilAndinaWeb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cc21500b9aa3476f77a4c7544d5ef40c76ab628b")]
 [assembly: System.Reflection.AssemblyProductAttribute("ErpPilAndinaWeb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ErpPilAndinaWeb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
